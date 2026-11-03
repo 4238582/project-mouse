@@ -1,6 +1,6 @@
 @echo off
 rem Starts the local dev server (harmless no-op if one's already running on
-rem this port) then opens Snake's Hustle as an app window. Runs from the
+rem this port) then opens Swiftly Auto as an app window. Runs from the
 rem live repo folder so it always reflects your latest local edits.
 set REPO_DIR=C:\Users\jeepe\OneDrive\Documents\GitHub\project-mouse
 set PORT=5501
