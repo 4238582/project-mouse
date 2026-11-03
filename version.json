@@ -1,5 +1,5 @@
 {
-  "version": "3.52.1",
-  "releaseDate": "2026-08-17",
-  "changelog": "Fix: the '💲 CarGurus values' button wasn't opening CarGurus (the browser was silently blocking it as a popup). It now opens a proper new tab. Search your model on CarGurus, click the green '💲 Send market values' button there, and each matching car's deal rating lights up."
+  "version": "3.54.0",
+  "releaseDate": "2026-11-03",
+  "changelog": "Sold/Delivered cars now show the initials of whoever marked them sold (e.g. 'JB'), right in the Inventory row. Because the Sold/Delivered pool is shared across the dealership, the whole team sees who moved a car — hover the badge for the full name. Initials come from your signed-in name (falls back to email)."
 }

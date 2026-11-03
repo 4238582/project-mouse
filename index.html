@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="color-scheme" content="light">
-<title>Snake's Hustle</title>
+<title>Swiftly Auto</title>
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Snake's Hustle">
+<meta name="apple-mobile-web-app-title" content="Swiftly Auto">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#18181b">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -614,6 +614,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
 .status-pill.topost { background: rgba(37,99,235,0.1); color: var(--accent); }
 .status-pill.posted { background: rgba(22,163,74,0.1); color: var(--success); }
 .status-pill.renew { background: rgba(245,158,11,0.12); color: #d97706; margin-left: 4px; }
+.soldby-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 20px; padding: 0 5px; margin-right: 6px; border-radius: 10px; font-size: 10px; font-weight: 800; letter-spacing: .3px; background: rgba(37,99,235,0.14); color: var(--accent); vertical-align: middle; }
 .btn-edit-icon { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--muted); padding: 4px 6px; cursor: pointer; margin-right: 6px; display: inline-flex; align-items: center; }
 .btn-edit-icon:hover { color: var(--accent); border-color: var(--accent); }
 @media (max-width: 700px) { .inv-table { font-size: 12px; } .inv-row td, .inv-table thead th { padding: 7px 8px; } }
@@ -630,7 +631,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
 .options-dropdown-item:hover { background: var(--surface2); }
 .options-dropdown-item input { accent-color: var(--accent); }
 
-/* ===== TRADE-IN — Snake's Hustle evaluation module ===== */
+/* ===== TRADE-IN — Swiftly Auto evaluation module ===== */
 .sidebar-divider { height: 1px; background: rgba(255,255,255,0.14); margin: 10px 6px; flex-shrink: 0; }
 .tq-page { color: var(--text); }
 .tq-crumb { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 7px; }
@@ -829,8 +830,8 @@ input:focus, textarea:focus { border-color: var(--accent); }
     <div class="gate-blob b3"></div>
   </div>
   <div style="max-width:340px;width:100%;text-align:center;position:relative;z-index:1;color:#fff;">
-    <img src="icon-192.png" alt="Snake's Hustle" style="width:64px;height:64px;border-radius:16px;margin-bottom:16px;">
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:16px;">Snake's Hustle</div>
+    <img src="icon-192.png" alt="Swiftly Auto" style="width:64px;height:64px;border-radius:16px;margin-bottom:16px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:16px;">Swiftly Auto</div>
 
     <div id="authGateChecking">
       <div style="color:var(--muted);font-size:14px;">Checking your account…</div>
@@ -857,7 +858,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
   <div class="sidebar-logo">
     <div class="logo-icon"><img src="icon-192.png" alt="🐍"></div>
     <div class="sidebar-logo-label">
-      <div class="sidebar-logo-text">Snake's Hustle</div>
+      <div class="sidebar-logo-text">Swiftly Auto</div>
       <div class="sidebar-logo-sub">Car Photo Manager</div>
     </div>
   </div>
@@ -1002,6 +1003,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
         <div class="input-group"><label>Price ($)</label><input type="number" id="carPrice" placeholder="18995"></div>
       </div>
       <div class="input-group"><label>VIN (optional)</label><input type="text" id="carVin" placeholder="1HGBH41JXMN109186" autocapitalize="characters"></div>
+      <div class="input-group"><label>📄 CarFax link (optional)</label><input type="url" id="carCarfax" placeholder="https://vhr.carfax.ca/... (paste the report link)"></div>
       <div class="input-group"><label>Notes</label><textarea id="carNotes" rows="2" placeholder="Color, mileage, features..." style="resize:vertical;"></textarea></div>
       <button class="btn btn-primary" onclick="window.addCar()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> ADD CAR</button>
     </div>
@@ -1052,6 +1054,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
         <div class="input-group"><label>VIN</label><input type="text" id="ecVin" autocapitalize="characters"></div>
         <div class="input-group"><label>Stock #</label><input type="text" id="ecStock" autocapitalize="characters"></div>
       </div>
+      <div class="input-group"><label>📄 CarFax link</label><input type="url" id="ecCarfax" placeholder="https://vhr.carfax.ca/..."></div>
       <div class="row">
         <div class="input-group"><label>Brand (Make)</label><input type="text" id="ecMake"></div>
         <div class="input-group"><label>Model</label><input type="text" id="ecModel"></div>
@@ -1123,7 +1126,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
       <div class="settings-content">
         <div class="settings-panel active" id="panel-appearance">
           <div class="config-title" style="margin-bottom:2px;">Appearance</div>
-          <div class="config-desc" style="margin-bottom:14px;">Customize how Snake's Hustle looks on your device.</div>
+          <div class="config-desc" style="margin-bottom:14px;">Customize how Swiftly Auto looks on your device.</div>
           <div class="card">
             <div class="config-title">Theme</div>
             <div class="config-desc" style="margin-bottom:12px;">Select your preferred color theme.</div>
@@ -1193,7 +1196,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
 
         <div class="settings-panel" id="panel-updates">
           <div class="config-title" style="margin-bottom:2px;">Updates</div>
-          <div class="config-desc" style="margin-bottom:14px;">Check for the latest version of Snake's Hustle.</div>
+          <div class="config-desc" style="margin-bottom:14px;">Check for the latest version of Swiftly Auto.</div>
           <div class="card" style="border-color:#c7d2fe;">
             <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;">
               <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);">Current Version</div>
@@ -1738,7 +1741,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
           <button class="btn btn-secondary" style="width:auto;padding:9px 14px;font-size:13px;" onclick="window.openNewBuyCar()">＋ Add car</button>
           <button class="btn btn-secondary" style="width:auto;padding:9px 14px;font-size:13px;" onclick="window.archiveResolvedBuyCars()" title="Move all Bought + Passed cars to the Archived tab">🗄️ Archive resolved</button>
           <button class="btn btn-secondary" style="width:auto;padding:9px 14px;font-size:13px;" onclick="window.openCarGurusForValues()" title="Opens CarGurus — search your model there, then click the green 💲 button to send its market value back here">💲 CarGurus values</button>
-          <button class="btn btn-primary" style="width:auto;padding:9px 16px;font-size:13px;" onclick="window.scoutFacebookNow()" title="Sends the Project Snake extension to Facebook Marketplace to scout using the filters above">🔎 Scout Facebook</button>
+          <button class="btn btn-primary" style="width:auto;padding:9px 16px;font-size:13px;" onclick="window.scoutFacebookNow()" title="Sends the Swiftly Auto extension to Facebook Marketplace to scout using the filters above">🔎 Scout Facebook</button>
         </div>
       </div>
       <div class="card" style="margin-bottom:14px;">
@@ -3441,7 +3444,7 @@ function renderLeadWebLink() {
     ? `https://4238582.github.io/project-mouse/lead-form.html?org=${hubMembership.org_id}`
     : `https://4238582.github.io/project-mouse/lead-form.html?uid=${currentUser.uid}`;
   if (linkEl) linkEl.value = link;
-  if (codeEl) codeEl.value = `<!-- Snake's Hustle Lead Web — paste anywhere in your site -->
+  if (codeEl) codeEl.value = `<!-- Swiftly Auto Lead Web — paste anywhere in your site -->
 <form id="snake-lead-form" onsubmit="return snakeSubmitLead(event)">
   <input name="name" placeholder="Name" required>
   <input name="phone" placeholder="Phone" type="tel">
@@ -4367,6 +4370,22 @@ function baseCars() {
 // car.posted/postedAt (pre-org data) the first time a given person's key doesn't exist yet,
 // so nobody's history gets silently wiped by this change.
 function myPostedKey() { return (currentUser && currentUser.email) || 'local'; }
+// Initials of whoever is signed in — "Jean-Philippe Bedard" → "JB", falls back to email.
+// Used to stamp who marked a car Sold so the whole team can see it (shared org inventory).
+function myInitials() {
+  const name = (currentUser && currentUser.displayName) || '';
+  if (name.trim()) {
+    const parts = name.trim().split(/[\s-]+/).filter(Boolean);
+    const first = parts[0] ? parts[0][0] : '';
+    const last  = parts.length > 1 ? parts[parts.length - 1][0] : (parts[0] ? parts[0][1] || '' : '');
+    return (first + last).toUpperCase();
+  }
+  const email = (currentUser && currentUser.email) || '';
+  return email ? email.slice(0, 2).toUpperCase() : '';
+}
+function myDisplayName() {
+  return (currentUser && (currentUser.displayName || currentUser.email)) || 'Moi';
+}
 function myPostedState(car) {
   if (car.postedBy && car.postedBy[myPostedKey()]) return car.postedBy[myPostedKey()];
   return { posted: !!car.posted, postedAt: car.postedAt || null };
@@ -4445,7 +4464,12 @@ window.markSold = function(id, status) {
   car.sold = status === 'sold';
   car.delivered = status === 'delivered';
   if (status === 'sold' && !car.soldAt) car.soldAt = Date.now();
-  if (status === 'active') car.soldAt = null;
+  // Stamp who moved it into Sold — shared with the whole dealer (shared org inventory).
+  // Keep the original stamp through Delivered; only clear it when sent back to Active.
+  if ((status === 'sold' || status === 'delivered') && !car.soldBy) {
+    car.soldBy = { initials: myInitials(), name: myDisplayName() };
+  }
+  if (status === 'active') { car.soldAt = null; car.soldBy = null; }
   if (status === 'delivered' && !car.deliveredAt) car.deliveredAt = Date.now();
   if (status !== 'delivered') car.deliveredAt = null; // moved back out of Delivered — cancel the auto-archive clock
   saveCars(); renderCars();
@@ -4507,6 +4531,7 @@ function renderCars(list_) {
         <button class="btn-edit-icon" onclick="event.stopPropagation();window.downloadPhotos(${car.id})" title="Download photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
         ${(!car.sold && !car.delivered) ? (myPostedState(car).posted ? `<span class="status-pill posted" onclick="event.stopPropagation();window.togglePosted(${car.id})" title="Click to move back to To Post (this is your own status, not shared with teammates)">Posted</span>` : `<span class="status-pill topost" onclick="event.stopPropagation();window.togglePosted(${car.id})" title="Click to mark as Posted (this is your own status, not shared with teammates)">To Post</span>`) : ''}
         ${(!car.sold && !car.delivered && car.needsRenew) ? `<span class="status-pill renew">Renew</span>` : ''}
+        ${((car.sold || car.delivered) && car.soldBy && car.soldBy.initials) ? `<span class="soldby-badge" title="Marked sold by ${car.soldBy.name || car.soldBy.initials}">${car.soldBy.initials}</span>` : ''}
         ${car.delivered
           ? `<button class="btn-unsold" onclick="event.stopPropagation();window.markSold(${car.id},'sold')">↩ Unsold</button>`
           : car.sold
@@ -4523,6 +4548,9 @@ function renderCars(list_) {
           </div>
           <div id="card-photos-${car.id}">
             ${car.vin ? `<div style="font-size:11px;color:var(--muted);margin-bottom:10px;">VIN: ${car.vin}</div>` : ''}
+            ${car.carfax
+              ? `<div style="margin-bottom:10px;"><a href="${String(car.carfax).replace(/"/g,'&quot;')}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;">📄 View CarFax report</a></div>`
+              : (car.vin ? `<div style="margin-bottom:10px;"><a href="https://www.carfax.ca/" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--muted);text-decoration:none;">🔍 Look up CarFax for this VIN →</a> <span style="font-size:11px;color:var(--muted);">(then edit the car to paste the link)</span></div>` : '')}
             ${car.notes ? `<div style="font-size:12px;color:#888;margin-bottom:12px;padding:9px;background:var(--surface2);border-radius:8px;">${car.notes}</div>` : ''}
             <div class="photo-grid" id="grid-${car.id}">${renderPhotos(car)}</div>
             <button class="btn btn-primary" style="margin-bottom:10px;" onclick="window.openCamera(${car.id})">📸 QUICK CAMERA</button>
@@ -4566,7 +4594,7 @@ function renderPostingTab(car) {
     return `<div class="posting-empty">
       <div style="font-size:32px;margin-bottom:10px;">🐍</div>
       <div style="font-weight:600;margin-bottom:6px;">No listing data yet</div>
-      <div style="color:var(--muted);font-size:13px;">Use the <strong>Project Snake</strong> extension on the D2C Media page, then click <strong>"Send to Snake's Hustle"</strong>.</div>
+      <div style="color:var(--muted);font-size:13px;">Use the <strong>Swiftly Auto</strong> extension on the D2C Media page, then click <strong>"Send to Swiftly Auto"</strong>.</div>
     </div>`;
   }
 
@@ -4783,7 +4811,7 @@ window.postNowToFacebook = async function(carId) {
   // Wait up to 3 seconds for Snake to confirm it received the message
   if (statusEl) {
     const timeout = setTimeout(() => {
-      statusEl.innerHTML = '❌ Snake extension didn\'t respond.<br><strong>Refresh this page (F5) then try again.</strong>';
+      statusEl.innerHTML = '❌ Swiftly Auto extension didn\'t respond.<br><strong>Refresh this page (F5) then try again.</strong>';
       statusEl.style.color = '#ff6b6b';
     }, 3000);
     window._snakeAckTimeout = timeout;
@@ -4835,7 +4863,7 @@ window.postNowToKijiji = async function(carId) {
 
   if (statusEl) {
     const timeout = setTimeout(() => {
-      statusEl.innerHTML = '❌ Snake extension didn\'t respond.<br><strong>Refresh this page (F5) then try again.</strong>';
+      statusEl.innerHTML = '❌ Swiftly Auto extension didn\'t respond.<br><strong>Refresh this page (F5) then try again.</strong>';
       statusEl.style.color = '#ff6b6b';
     }, 3000);
     window._snakeAckTimeout = timeout;
@@ -4855,13 +4883,13 @@ window.addEventListener('message', function(e) {
   // Find whichever post status is mid-send and confirm it
   document.querySelectorAll('[id^="post-now-status-"]').forEach(el => {
     if (el.textContent.includes('Sending')) {
-      el.textContent = '✅ Opening Facebook — Snake will auto-fill!';
+      el.textContent = '✅ Opening Facebook — Swiftly Auto will auto-fill!';
       el.style.color = '';
     }
   });
   document.querySelectorAll('[id^="post-kijiji-status-"]').forEach(el => {
     if (el.textContent.includes('Sending')) {
-      el.textContent = '✅ Opening Kijiji — copy fields from the Snake panel!';
+      el.textContent = '✅ Opening Kijiji — copy fields from the Swiftly Auto panel!';
       el.style.color = '';
     }
   });
@@ -5983,19 +6011,20 @@ window.addCar = function() {
     model: document.getElementById('carModel').value.trim(),
     price: document.getElementById('carPrice').value,
     vin: document.getElementById('carVin').value.trim().toUpperCase(),
+    carfax: document.getElementById('carCarfax').value.trim(),
     notes: document.getElementById('carNotes').value.trim(),
     photos: [], addedAt: new Date().toLocaleDateString()
   });
   saveCars();
   if (currentUser) autoPushToCloud(true); // push immediately so it appears on other devices now
   showToast(currentUser ? '✅ Car added & synced!' : '✅ Car added (sign in to sync)');
-  ['stockNum','carYear','carMake','carModel','carPrice','carVin','carNotes'].forEach(id => document.getElementById(id).value = '');
+  ['stockNum','carYear','carMake','carModel','carPrice','carVin','carCarfax','carNotes'].forEach(id => document.getElementById(id).value = '');
   window.switchTab('inventory');
 };
 
 let editingCarId = null;
 const EDIT_CAR_FIELDS = {
-  ecCategory: 'bodyStyle', ecCondition: 'condition', ecVin: 'vin', ecStock: 'stock',
+  ecCategory: 'bodyStyle', ecCondition: 'condition', ecVin: 'vin', ecStock: 'stock', ecCarfax: 'carfax',
   ecMake: 'make', ecModel: 'model', ecYear: 'year', ecTrim: 'trim', ecNotes: 'notes',
   ecOdometer: 'odometer', ecPrice: 'price', ecOrigPrice: 'origPrice', ecPassengers: 'passengers',
   ecTransmission: 'transmission', ecDrivetrain: 'drivetrain', ecExteriorColor: 'exteriorColor',
@@ -6538,7 +6567,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.52.1';
+const CURRENT_VERSION = '3.54.0';
 
 async function autoCheckVersion(silent = true) {
   try {
@@ -6975,7 +7004,7 @@ window.scoutFacebookNow = function(){
   showToast(`🔎 Scouting Facebook for "${query || 'vehicles'}"…`);
   setTimeout(() => {
     window.removeEventListener('message', onAck);
-    if(!acked) showToast('⚠️ The Snake extension didn’t respond. Reload it at chrome://extensions, THEN press F5 on this page, then try Scout again.');
+    if(!acked) showToast('⚠️ The Swiftly Auto extension didn’t respond. Reload it at chrome://extensions, THEN press F5 on this page, then try Scout again.');
   }, 1800);
 };
 // Opens CarGurus in a new tab. The value-grab button (💲) is injected there by the extension —
@@ -7512,7 +7541,7 @@ window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault(); deferredPrompt = e;
   const b = document.createElement('div');
   b.style.cssText = 'position:fixed;top:0;left:0;right:0;background:var(--accent);color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;z-index:200;font-weight:600;font-size:13px;';
-  b.innerHTML = '📲 Install Snake\'s Hustle! <button onclick="window.installApp()" style="background:#fff;color:var(--accent);border:none;padding:5px 14px;border-radius:20px;font-weight:700;cursor:pointer;">INSTALL</button>';
+  b.innerHTML = '📲 Install Swiftly Auto! <button onclick="window.installApp()" style="background:#fff;color:var(--accent);border:none;padding:5px 14px;border-radius:20px;font-weight:700;cursor:pointer;">INSTALL</button>';
   document.body.prepend(b);
   window._ib = b;
 });
