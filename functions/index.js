@@ -1,4 +1,4 @@
-// Snake's Hustle — secure Twilio SMS backend (Firebase Cloud Functions v2)
+// Swiftly Auto — secure Twilio SMS backend (Firebase Cloud Functions v2)
 // The Twilio Auth Token NEVER lives in the app/repo — it's stored as a Firebase secret
 // and only read here, server-side. The app calls this function; it sends the text.
 
@@ -54,7 +54,7 @@ exports.sendSms = onCall(
 // to. No Firebase Auth here — the caller is an external website, not a signed-in
 // user — so this endpoint validates + writes on the account's behalf using the
 // Admin SDK. Which account it lands in is decided by `uid` in the payload (each
-// Snake's Hustle account gets its own capture link/embed from Settings).
+// Swiftly Auto account gets its own capture link/embed from Settings).
 exports.receiveWebLead = onRequest({ region: "us-central1", cors: true }, async (req, res) => {
   if (req.method !== "POST") { res.status(405).send("Use POST"); return; }
 
