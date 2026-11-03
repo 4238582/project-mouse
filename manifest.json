@@ -1,7 +1,7 @@
 {
-  "name": "Snake's Hustle",
-  "short_name": "Snake",
-  "description": "Car Photo Manager - Hull Hyundai",
+  "name": "Swiftly Auto",
+  "short_name": "Swiftly Auto",
+  "description": "Swiftly Auto — dealer inventory, Marketplace posting & deal-finder",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
