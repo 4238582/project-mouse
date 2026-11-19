@@ -444,6 +444,10 @@ input:focus, textarea:focus { border-color: var(--accent); }
 .btn-unsold:hover { background: var(--surface2); }
 .btn-delivered { background: none; border: 1px solid #00c896; color: #00c896; border-radius: 6px; font-size: 11px; font-weight: 700; padding: 3px 8px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .btn-delivered:hover { background: #00c896; color: #000; }
+/* Quick "is it posted?" check button that sits next to SOLD; mirrors + flips the posted icon. */
+.btn-check { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 3px 7px; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; margin-right: 2px; vertical-align: middle; }
+.btn-check:hover { border-color: var(--success); color: var(--success); }
+.btn-check.on { background: var(--success); border-color: var(--success); color: #fff; }
 .sold-badge { font-size: 10px; font-weight: 700; color: #ff6b35; margin-left: 6px; }
 .card-tabs { display: flex; gap: 0; margin-bottom: 14px; border-bottom: 2px solid var(--border); }
 .card-tab { flex: 1; background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 600; padding: 8px 0; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color .15s, border-color .15s; }
@@ -856,7 +860,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="window.closeSidebar()"></div>
 <nav class="sidebar" id="desktopSidebar">
   <div class="sidebar-logo">
-    <div class="logo-icon"><img src="icon-192.png" alt="🐍"></div>
+    <div class="logo-icon"><img src="icon-192.png" alt="Swiftly Auto"></div>
     <div class="sidebar-logo-label">
       <div class="sidebar-logo-text">Swiftly Auto</div>
       <div class="sidebar-logo-sub">Car Photo Manager</div>
@@ -4262,6 +4266,12 @@ function effDays(car) {
   return null;
 }
 
+// Dealer convention: a stock # containing "neuf" marks a brand-new car — it overrides
+// whatever Status was scraped. Stock # wins. Falls back to the given value otherwise.
+function conditionFromStock(stockNumber, fallback) {
+  return /neuf/i.test(String(stockNumber || '')) ? 'New' : fallback;
+}
+
 // One car per vehicle: match an incoming scan to an existing car by stock # (trimmed,
 // case-insensitive) or, failing that, by VIN — so re-scanning updates instead of duplicating.
 function findExistingCar(stockNumber, vin) {
@@ -4403,6 +4413,17 @@ window.togglePosted = function(id) {
   showToast(next ? '✅ Marked as posted!' : '↩ Moved back to To Post');
 };
 
+// Check ONE car: search its stock # on Facebook Marketplace (via the extension). If a listing
+// shows up it's posted → updates that car's To Post/Posted icon. Uses the same scout pipeline
+// as the bulk "Scout Facebook" button, just with a single stock #.
+window.checkPostedOnFacebook = function(id) {
+  const car = cars.find(c => c.id === id);
+  if (!car) return;
+  if (!car.stock) { showToast('⚠️ This car has no stock # to check on Facebook.'); return; }
+  window.postMessage({ type: 'mouse:scoutFacebook', stocks: [car.stock], mode: 'scout' }, '*');
+  showToast(`🔍 Checking Facebook for stock ${car.stock}… keep the Facebook tab open — the icon updates when it's done.`);
+};
+
 // Scout Facebook: hand the extension every active car's stock # to check (posted + renew).
 window.scoutFacebook = function() {
   const stocks = cars.filter(c => !c.sold && !c.delivered && c.stock).map(c => c.stock);
@@ -4536,7 +4557,7 @@ function renderCars(list_) {
           ? `<button class="btn-unsold" onclick="event.stopPropagation();window.markSold(${car.id},'sold')">↩ Unsold</button>`
           : car.sold
           ? `<button class="btn-unsold" onclick="event.stopPropagation();window.markSold(${car.id},'active')" style="margin-right:2px;">↩ Active</button><button class="btn-delivered" onclick="event.stopPropagation();window.markSold(${car.id},'delivered')">✅ Delivered</button>`
-          : `<button class="btn-sold" onclick="event.stopPropagation();window.markSold(${car.id},'sold')">SOLD</button>`}
+          : `<button class="btn-check ${myPostedState(car).posted ? 'on' : ''}" onclick="event.stopPropagation();window.checkPostedOnFacebook(${car.id})" title="${myPostedState(car).posted ? 'Marked posted — click to re-check on Facebook' : 'Check Facebook: search this stock # — if the listing shows up it is posted'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M20 6L9 17l-5-5"/></svg></button><button class="btn-sold" onclick="event.stopPropagation();window.markSold(${car.id},'sold')">SOLD</button>`}
       </td>
     </tr>
     <tr class="expand-tr">
@@ -4910,7 +4931,8 @@ window.addEventListener('message', function(e) {
       daysListed: v.daysListed, daysScannedAt: v.daysListed ? Date.now() : undefined,
       // condition/published come from which D2C tab (New/Pre-owned/Not published/Certified) Snake scanned —
       // only present when the extension could tell; otherwise left undefined so we don't clobber existing data.
-      condition: v.condition, published: v.published,
+      // A "neuf" stock # always wins and marks it New.
+      condition: conditionFromStock(v.stockNumber, v.condition), published: v.published,
     };
     const car = findExistingCar(v.stockNumber, v.vin);
     if (car) {
@@ -4973,7 +4995,7 @@ window.addEventListener('message', function(e) {
       fuelType: v.fuelType || existing.fuelType,
       engine: v.engine || existing.engine,
       bodyStyle: v.bodyStyle || existing.bodyStyle,
-      condition: v.condition || existing.condition,
+      condition: conditionFromStock(v.stockNumber || existing.stock, v.condition || existing.condition),
       description: v.description || existing.description,
       descriptionFr: v.descriptionFr || existing.descriptionFr,
       features: v.features || existing.features,
@@ -5013,7 +5035,7 @@ window.addEventListener('message', function(e) {
     fuelType: v.fuelType || '',
     engine: v.engine || '',
     bodyStyle: v.bodyStyle || '',
-    condition: v.condition || 'Used',
+    condition: conditionFromStock(v.stockNumber, v.condition || 'Used'),
     description: v.description || '',
     descriptionFr: v.descriptionFr || '',
     features: v.features || [],
@@ -6567,7 +6589,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.54.0';
+const CURRENT_VERSION = '3.58.0';
 
 async function autoCheckVersion(silent = true) {
   try {

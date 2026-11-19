@@ -1,6 +1,6 @@
 {
   "name": "functions",
-  "description": "Snake's Hustle — secure Twilio SMS backend",
+  "description": "Swiftly Auto — secure Twilio SMS backend",
   "main": "index.js",
   "engines": { "node": "20" },
   "dependencies": {

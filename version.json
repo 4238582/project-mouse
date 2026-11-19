@@ -1,5 +1,5 @@
 {
-  "version": "3.54.0",
-  "releaseDate": "2026-11-03",
-  "changelog": "Sold/Delivered cars now show the initials of whoever marked them sold (e.g. 'JB'), right in the Inventory row. Because the Sold/Delivered pool is shared across the dealership, the whole team sees who moved a car — hover the badge for the full name. Initials come from your signed-in name (falls back to email)."
+  "version": "3.58.0",
+  "releaseDate": "2026-11-19",
+  "changelog": "Inventory: the green ✓ button next to SOLD now actually CHECKS Facebook. Tap it and it searches that car's stock # in your Facebook Marketplace listings — if the listing shows up, the car is flagged Posted and the To Post / Posted icon updates automatically (keep the Facebook tab open). Same engine as the bulk Scout button, now one car at a time. Plus: Stock # containing \"neuf\" auto-flags a car as New."
 }

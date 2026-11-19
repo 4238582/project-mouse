@@ -20,4 +20,4 @@ overrides these files without touching the folder.
   so you can add them one at a time.
 - Images are auto-scaled to fit the pad; a wide side image (roughly 2:1)
   looks best. You draw the red damage marks on top either way.
-- After adding files, reload Snake's Hustle (F5).
+- After adding files, reload Swiftly Auto (F5).
