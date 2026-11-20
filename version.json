@@ -1,5 +1,5 @@
 {
-  "version": "3.58.0",
-  "releaseDate": "2026-11-19",
-  "changelog": "Inventory: the green ✓ button next to SOLD now actually CHECKS Facebook. Tap it and it searches that car's stock # in your Facebook Marketplace listings — if the listing shows up, the car is flagged Posted and the To Post / Posted icon updates automatically (keep the Facebook tab open). Same engine as the bulk Scout button, now one car at a time. Plus: Stock # containing \"neuf\" auto-flags a car as New."
+  "version": "3.59.0",
+  "releaseDate": "2026-11-20",
+  "changelog": "New ⬇️ 'Get original photos from D2C' button on each car (Photos tab). It opens D2C, searches the stock #, opens the car, and saves the REAL pre-AI photos (no studio background) into one folder you pick once — wiping the old car's pics each time, so you always point Facebook Marketplace at the same folder. Needs the Swiftly Auto extension v1.2.4+."
 }
