@@ -1,5 +1,5 @@
 {
-  "version": "3.60.1",
+  "version": "3.60.2",
   "releaseDate": "2026-12-05",
-  "changelog": "Unified branding to the Swiftly 'S' logo across the app (icons + sign-in), and cleaned up the login animation (removed the yellow road line) so the logo just dashes in and writes its name."
+  "changelog": "Set the Swiftly 'S' as the browser tab / shortcut icon so it stops showing an old icon. Pairs with extension v1.2.9 — the toolbar popup is rebranded to the navy/blue Swiftly look with the S logo."
 }
