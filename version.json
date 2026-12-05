@@ -1,5 +1,5 @@
 {
-  "version": "3.60.0",
+  "version": "3.60.1",
   "releaseDate": "2026-12-05",
-  "changelog": "New animated login: the Swiftly Auto logo now dashes in and writes its name on the sign-in screen (same motion as the website). Also fixes the logo sometimes not showing. Pairs with Swiftly Auto extension v1.2.7 — rebranded Facebook autofill panel (navy/blue, real logo) and a transmission fix so Manual cars no longer post as Automatic, in both French and English."
+  "changelog": "Unified branding to the Swiftly 'S' logo across the app (icons + sign-in), and cleaned up the login animation (removed the yellow road line) so the logo just dashes in and writes its name."
 }

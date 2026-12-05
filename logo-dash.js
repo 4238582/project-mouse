@@ -16,9 +16,7 @@
   const css = `
 .sd{--sd-h:clamp(54px,9vw,104px);position:relative;display:inline-flex;align-items:center;gap:calc(var(--sd-h)*.16);height:var(--sd-h);isolation:isolate}
 .sd *{box-sizing:border-box}
-.sd-lane{position:absolute;left:-40vw;right:-40vw;top:calc(100% + var(--sd-h)*.22);height:max(3px,calc(var(--sd-h)*.05));border-radius:9px;
-  background:repeating-linear-gradient(90deg,#FFC21A 0 calc(var(--sd-h)*.42),transparent calc(var(--sd-h)*.42) calc(var(--sd-h)*.74));
-  filter:drop-shadow(0 0 10px rgba(255,194,26,.55));opacity:0;transform-origin:0 50%}
+.sd-lane{display:none !important}
 .sd-lines{position:absolute;inset:-60% -40vw;pointer-events:none;overflow:visible}
 .sd-lines i{position:absolute;left:0;height:2px;border-radius:2px;width:30vw;opacity:0;
   background:linear-gradient(90deg,transparent,rgba(160,185,255,.95),transparent)}
