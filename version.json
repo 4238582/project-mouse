@@ -1,5 +1,5 @@
 {
-  "version": "3.60.2",
+  "version": "3.60.3",
   "releaseDate": "2026-12-05",
-  "changelog": "Set the Swiftly 'S' as the browser tab / shortcut icon so it stops showing an old icon. Pairs with extension v1.2.9 — the toolbar popup is rebranded to the navy/blue Swiftly look with the S logo."
+  "changelog": "The in-app 'Install' banner now shows the Swiftly 'S' badge instead of a phone emoji — matching the S everywhere else."
 }
