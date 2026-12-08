@@ -2081,7 +2081,7 @@ async function checkHubAccess(email) {
 
 // ── Plans / packaging ────────────────────────────────────────────────────────
 // Sold as three bundles. Each tier includes everything below it:
-//   base     — Inventory + auto-posting to Facebook/Kijiji (the posting tool)
+//   base     — Inventory + auto-posting to Facebook Marketplace (the posting tool)
 //   pro      — the above + the Trade-In evaluation system
 //   ultimate — the above + the full CRM (Lead Web, Customers, Mass Texting, Calendar, Analytics)
 // hubPlan stays null for solo/dev/offline use, which means FULL access (never lock JP out
@@ -4967,7 +4967,7 @@ window.postNowToFacebook = async function(carId) {
   }
 };
 
-// Build the vehicle object sent to Snake (shared by Facebook + Kijiji).
+// Build the vehicle object sent to the Swiftly extension for Facebook autofill.
 function buildVehiclePayload(car, carId) {
   return {
     name: [car.year, car.make, car.model, car.trim].filter(Boolean).join(' '),
@@ -4988,37 +4988,6 @@ function buildVehiclePayload(car, carId) {
   };
 }
 
-window.postNowToKijiji = async function(carId) {
-  const car = cars.find(c => c.id === carId);
-  if (!car) return;
-
-  // Download photos first if not on disk (so the folder is ready to attach on Kijiji).
-  const photoCount = car.photos.filter(p => p.type !== 'video' && (p.data || p.url)).length;
-  if (photoCount > 0 && !(await carPhotosOnDisk(car))) {
-    showToast('⬇️ Downloading photos first…');
-    await window.downloadPhotos(carId);
-  }
-
-  // Auto-generate the AI description if needed.
-  const descEl = document.getElementById('desc-en-' + carId);
-  const hasDesc = (descEl && descEl.innerText.trim()) || (car.generatedDescEn || '').trim();
-  if (!hasDesc) window.generateDescription(carId);
-
-  const statusEl = document.getElementById('post-kijiji-status-' + carId);
-  if (statusEl) statusEl.textContent = '⏳ Sending to Kijiji…';
-
-  const vehicle = buildVehiclePayload(car, carId);
-  window.postMessage({ type: 'mouse:postKijiji', vehicle }, '*');
-
-  if (statusEl) {
-    const timeout = setTimeout(() => {
-      statusEl.innerHTML = '❌ Swiftly Auto extension didn\'t respond.<br><strong>Refresh this page (F5) then try again.</strong>';
-      statusEl.style.color = '#ff6b6b';
-    }, 3000);
-    window._snakeAckTimeout = timeout;
-  }
-};
-
 // ============ SNAKE ERROR LISTENER ============
 window.addEventListener('message', function(e) {
   if (e.source !== window || !e.data || e.data.type !== 'snake:error') return;
@@ -5033,12 +5002,6 @@ window.addEventListener('message', function(e) {
   document.querySelectorAll('[id^="post-now-status-"]').forEach(el => {
     if (el.textContent.includes('Sending')) {
       el.textContent = '✅ Opening Facebook — Swiftly Auto will auto-fill!';
-      el.style.color = '';
-    }
-  });
-  document.querySelectorAll('[id^="post-kijiji-status-"]').forEach(el => {
-    if (el.textContent.includes('Sending')) {
-      el.textContent = '✅ Opening Kijiji — copy fields from the Swiftly Auto panel!';
       el.style.color = '';
     }
   });
@@ -6725,7 +6688,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.62.1';
+const CURRENT_VERSION = '3.63.0';
 
 async function autoCheckVersion(silent = true) {
   try {
