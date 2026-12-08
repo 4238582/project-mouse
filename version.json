@@ -1,5 +1,5 @@
 {
-  "version": "3.63.0",
+  "version": "3.63.1",
   "releaseDate": "2026-12-08",
-  "changelog": "Extension v1.3.4 is out (auto-updates): every Swiftly Auto panel now has the blue Swiftly Auto look with the S logo; new green ✓ button on dealer-website cars checks on Facebook whether that car is really posted; Kijiji removed (Facebook Marketplace only). All extension tools now need an active subscription — open this app and sign in once after the update."
+  "changelog": "Extension v1.3.5: if your copy of the extension can't update itself, it now shows a blue NEW badge and an Update button that takes you to swiftlyauto.com/install/ (new install page with the extension download). Copies installed with the one-click installer keep updating on their own."
 }
