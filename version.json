@@ -1,5 +1,5 @@
 {
-  "version": "3.61.1",
+  "version": "3.61.2",
   "releaseDate": "2026-12-08",
-  "changelog": "Extension v1.3.1 is out (auto-updates): post straight from the Hull Hyundai website. Every car on hullhyundai.com (FR + EN) shows whether YOU posted it, with a Post button that opens Facebook beside the dealer page with the clean dealer description + photos already filled in. Cars posted there are marked posted here (and added if missing)."
+  "changelog": "Extension v1.3.2 (auto-updates): dealer-website posting now works on ANY D2C Media dealership website (Hull Hyundai, Dormani Nissan, …) — posted/to-post bar on every car + one-click Post to Facebook. The description uses that dealership's own name and address."
 }
