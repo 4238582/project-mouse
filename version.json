@@ -1,5 +1,5 @@
 {
-  "version": "3.61.2",
+  "version": "3.62.0",
   "releaseDate": "2026-12-08",
-  "changelog": "Extension v1.3.2 (auto-updates): dealer-website posting now works on ANY D2C Media dealership website (Hull Hyundai, Dormani Nissan, …) — posted/to-post bar on every car + one-click Post to Facebook. The description uses that dealership's own name and address."
+  "changelog": "Extension licensing: signing in here (with an active subscription in Accounts Hub) now also unlocks the Swiftly Auto extension. No access / signed out = the extension locks its posting tools. Needs extension v1.3.3."
 }
