@@ -1,5 +1,5 @@
 {
-  "version": "3.63.1",
+  "version": "3.63.2",
   "releaseDate": "2026-12-08",
-  "changelog": "Extension v1.3.5: if your copy of the extension can't update itself, it now shows a blue NEW badge and an Update button that takes you to swiftlyauto.com/install/ (new install page with the extension download). Copies installed with the one-click installer keep updating on their own."
+  "changelog": "Extension v1.3.6: getting ready for the Chrome Web Store (one-click Add to Chrome with automatic updates is coming). Nothing changes in how you post."
 }
