@@ -2241,7 +2241,8 @@ onAuthStateChanged(auth, async (user) => {
   if(cloudIn) cloudIn.style.display = 'block';
   startCloudSync();
   startWebLeadsSync();
-  renderLeadWebLink();
+  // A UI helper must never be able to abort the sign-in sequence (cloud sync + photos below).
+  try { renderLeadWebLink(); } catch (e) { console.warn('[Swiftly] renderLeadWebLink failed:', e); }
   // First sync car list, then load photos
   try {
     await window.syncFromCloud();
@@ -3464,6 +3465,12 @@ function renderLeadWebLink() {
     ? `https://4238582.github.io/project-mouse/lead-form.html?org=${hubMembership.org_id}`
     : `https://4238582.github.io/project-mouse/lead-form.html?uid=${currentUser.uid}`;
   if (linkEl) linkEl.value = link;
+  // The embed snippet must post to the same inbox as the link: org= for teams, uid= otherwise.
+  // (This line used to reference an undefined `uid` variable, which threw on every sign-in and
+  //  skipped the initial cloud sync + photo recovery that run right after this call.)
+  const destLine = hubMembership
+    ? `data.org = ${JSON.stringify(String(hubMembership.org_id))};`
+    : `data.uid = ${JSON.stringify(String(currentUser.uid))};`;
   if (codeEl) codeEl.value = `<!-- Swiftly Auto Lead Web — paste anywhere in your site -->
 <form id="snake-lead-form" onsubmit="return snakeSubmitLead(event)">
   <input name="name" placeholder="Name" required>
@@ -3477,7 +3484,7 @@ function renderLeadWebLink() {
 function snakeSubmitLead(e){
   e.preventDefault();
   var f = e.target, data = Object.fromEntries(new FormData(f).entries());
-  data.uid = "${uid}"; data.source = "website";
+  ${destLine} data.source = "website";
   fetch("https://us-central1-project-mouse-b7b28.cloudfunctions.net/receiveWebLead", {
     method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(data)
   }).then(function(r){ return r.json(); }).then(function(r){
@@ -4231,6 +4238,7 @@ function updateStats() {
   setCnt('cnt-type-preowned', lc.filter(c => (c.condition || 'Used').toLowerCase() === 'used').length);
   setCnt('cnt-type-notpub', lc.filter(c => c.published === false).length);
   setCnt('cnt-type-certified', lc.filter(c => (c.condition || 'Used').toLowerCase() === 'certified').length);
+  scheduleInventorySnapshot(); // keep the dealer-website badges (extension) in sync
 }
 
 let currentInvTab = 'active';
@@ -4299,6 +4307,81 @@ function findExistingCar(stockNumber, vin) {
     return false;
   }) || null;
 }
+
+// ============ DEALER-WEBSITE BRIDGE (extension badges on hullhyundai.com) ============
+// The Swiftly extension shows a "Posted / To post" badge + a Post button on every car of the
+// dealer's public website. It needs to know MY posted state per car, so the app publishes a tiny
+// snapshot (no photos/descriptions) every time inventory changes; pm-receiver.js caches it.
+var _invSnapTimer = null; // var (hoisted): updateStats() can run during startup before this line
+function scheduleInventorySnapshot() {
+  clearTimeout(_invSnapTimer);
+  _invSnapTimer = setTimeout(publishInventorySnapshot, 400);
+}
+function publishInventorySnapshot() {
+  try {
+    const up = s => String(s || '').trim().toUpperCase();
+    const snapshot = {
+      ts: Date.now(),
+      signedIn: !!currentUser,
+      user: (currentUser && currentUser.email) || '',
+      cars: cars.map(c => {
+        const ps = myPostedState(c);
+        return {
+          id: c.id, stock: up(c.stock), vin: up(c.vin),
+          posted: !!ps.posted, postedAt: ps.postedAt || null,
+          sold: !!c.sold, delivered: !!c.delivered,
+          name: [c.year, c.make, c.model].filter(Boolean).join(' '),
+        };
+      }),
+    };
+    window.postMessage({ type: 'mouse:inventorySnapshot', snapshot }, '*');
+  } catch (e) { console.warn('[Swiftly] inventory snapshot failed:', e); }
+}
+// Cars posted (or marked posted/not posted) from the dealer website. Applied only once signed in,
+// so "posted" lands under MY key (per-salesperson), never the anonymous 'local' key. A car that
+// isn't in Swiftly yet is created from the website data. Every handled key is acked back.
+window.addEventListener('message', function(e) {
+  if (e.source !== window || !e.data || e.data.type !== 'snake:sitePosted') return;
+  if (!currentUser) return; // not signed in yet — the extension re-sends after the next snapshot
+  const items = Array.isArray(e.data.items) ? e.data.items : [];
+  const acked = [];
+  let created = 0, changed = 0;
+  items.forEach((it, i) => {
+    if (!it || !it.key) return;
+    acked.push(it.key);
+    const v = it.vehicle || {};
+    const stock = String(it.stock || v.stockNumber || '').trim();
+    const vin = String(it.vin || v.vin || '').trim();
+    if (!stock && !vin) return;
+    let car = findExistingCar(stock, vin);
+    if (!car && it.posted !== false && (v.year || v.make || v.model)) {
+      car = {
+        id: Date.now() + i, stock, vin, photos: [], posted: false, scannedAt: Date.now(),
+        year: v.year || '', make: v.make || '', model: v.model || '', trim: v.trim || '',
+        price: v.price || '', odometer: v.odometer || '', transmission: v.transmission || '',
+        drivetrain: v.drivetrain || '', exteriorColor: v.exteriorColor || '', interiorColor: v.interiorColor || '',
+        fuelType: v.fuelType || '', engine: v.engine || '', bodyStyle: v.bodyStyle || '', doors: v.doors || '',
+        condition: conditionFromStock(stock, v.condition || 'Used'),
+        generatedDescEn: v.descEn || '', generatedDescFr: v.descFr || '', features: [],
+      };
+      cars.push(car);
+      created++;
+    }
+    if (!car) return;
+    if (it.url && !car.dealerUrl) car.dealerUrl = it.url;
+    if (myPostedState(car).posted !== (it.posted !== false)) changed++;
+    setMyPosted(car, it.posted !== false);
+  });
+  window.postMessage({ type: 'mouse:sitePostedAck', keys: acked }, '*');
+  if (!acked.length) return;
+  saveCars(); renderCars();
+  autoPushToCloud(true);
+  if (created || changed) {
+    showToast(created
+      ? `🌐 ${created} car${created > 1 ? 's' : ''} added from the dealer website & marked posted`
+      : `🌐 Updated ${changed} posted status${changed > 1 ? 'es' : ''} from the dealer website`);
+  }
+});
 
 // ============ COLUMN VISIBILITY (Options menu) ============
 const TOGGLEABLE_COLUMNS = [
@@ -5003,6 +5086,14 @@ window.addEventListener('message', function(e) {
   if (e.source !== window || !e.data || e.data.type !== 'snake:importVehicle') return;
   const v = e.data.vehicle;
   if (!v) return;
+  // Reject anything that isn't a real vehicle (no stock #/VIN, or no year/make/model). An old
+  // extension build could send a D2C non-vehicle page, which became a junk "car" whose stock #
+  // was the page title ("Statistics for AutoAubaine.com").
+  const hasId = !!(String(v.stockNumber || '').trim() || String(v.vin || '').trim());
+  if (!hasId || !(v.year || v.make || v.model)) {
+    showToast('⚠ That page was not a vehicle — nothing imported.');
+    return;
+  }
 
   // Match on stock # (trimmed/case-insensitive) or VIN so a second scan updates
   // the same car instead of creating a duplicate.
@@ -5049,7 +5140,7 @@ window.addEventListener('message', function(e) {
   // Add as new car
   const newCar = {
     id: Date.now(),
-    stock: v.stockNumber || v.name || 'Unknown',
+    stock: v.stockNumber || '',  // never fall back to the page title (that made the junk 'Statistics…' car)
     year: v.year || '',
     make: v.make || '',
     model: v.model || '',
@@ -6618,7 +6709,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.60.3';
+const CURRENT_VERSION = '3.61.0';
 
 async function autoCheckVersion(silent = true) {
   try {

@@ -1,5 +1,5 @@
 {
-  "version": "3.60.3",
-  "releaseDate": "2026-12-05",
-  "changelog": "The in-app 'Install' banner now shows the Swiftly 'S' badge instead of a phone emoji — matching the S everywhere else."
+  "version": "3.61.0",
+  "releaseDate": "2026-12-08",
+  "changelog": "NEW: post straight from the Hull Hyundai website — with extension v1.3.0 every car on hullhyundai.com shows whether YOU posted it, plus a Post button (cars posted there are marked posted here, and added if missing). Fixes: sign-in no longer skips the first cloud sync/photo load (Lead Web embed bug); D2C non-vehicle pages can't create junk cars anymore."
 }
