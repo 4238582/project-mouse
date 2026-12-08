@@ -1,5 +1,5 @@
 {
-  "version": "3.63.3",
+  "version": "3.64.0",
   "releaseDate": "2026-12-08",
-  "changelog": "Extension v1.3.7: the D2C 'Scan to Swiftly Auto' button now always shows on the inventory list. If the extension isn't unlocked yet it says '🔒 locked: sign in' (click it to open the app), and it unlocks by itself as soon as you sign in, no refresh needed. It also appears when you open Inventory from inside D2C."
+  "changelog": "Full vehicle editor: 'Add Car' and 'Edit' now open a complete car sheet like D2C's. Status, VIN (with one-click VIN decode), stock, make/model/year, FR + EN version, price / original / market / cost, km, transmission, drivetrain, fuel, colours, engine, doors, passengers, FR + EN descriptions and repairs, warranty, a bilingual options checklist, CarFax + YouTube links, and a photo manager (add, set cover, reorder, delete). First step toward feeding your own dealer website."
 }

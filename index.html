@@ -472,6 +472,31 @@ input:focus, textarea:focus { border-color: var(--accent); }
 .mode-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
 .mode-btn { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-size: 12px; cursor: pointer; text-align: center; }
 .mode-btn.active { background: rgba(37,99,235,0.1); border-color: var(--accent); color: var(--accent); }
+/* Vehicle editor */
+.ve-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0 12px; margin-bottom: 4px; background: var(--bg); }
+.ve-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.ve-nav a { font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; }
+.ve-nav a:hover { color: var(--text); border-color: var(--accent); }
+#tab-editcar .card { scroll-margin-top: 70px; }
+.ve-check { display: flex; align-items: flex-start; gap: 9px; margin: 8px 0 2px; font-size: 14px; color: var(--text); cursor: pointer; text-transform: none; letter-spacing: 0; }
+.ve-check input { width: auto; margin-top: 3px; }
+.ve-text { width: 100%; padding: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; line-height: 1.5; resize: vertical; }
+.ve-opt-group { margin-top: 10px; }
+.ve-opt-head { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text); margin-bottom: 6px; }
+.ve-opt-head span { color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.ve-opt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; }
+.ve-opt { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); cursor: pointer; padding: 3px 0; margin: 0; text-transform: none; letter-spacing: 0; }
+.ve-opt input { width: auto; }
+.ve-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.ve-ph { position: relative; border-radius: 9px; overflow: hidden; background: var(--surface2); border: 2px solid transparent; }
+.ve-ph.cover { border-color: var(--accent); }
+.ve-ph img, .ve-ph-ph { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: flex; align-items: center; justify-content: center; cursor: zoom-in; }
+.ve-ph-badge { position: absolute; top: 6px; left: 6px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.ve-ph-tools { display: flex; }
+.ve-ph-tools button { flex: 1; border: 0; background: rgba(0,0,0,.55); color: #fff; padding: 6px 0; cursor: pointer; font-size: 12px; }
+.ve-ph-tools button:disabled { opacity: .3; cursor: default; }
+.ve-ph-tools button.del:hover { background: #c0392b; }
+.ve-empty { font-size: 13px; color: var(--muted); padding: 14px; border: 1px dashed var(--border); border-radius: 9px; text-align: center; grid-column: 1 / -1; }
 .config-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; color: var(--accent); margin-bottom: 6px; }
 .config-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
 @media (max-width: 400px) { .row { grid-template-columns: 1fr; } .photo-grid { grid-template-columns: repeat(2, 1fr); } .stats-bar { display: none; } }
@@ -932,7 +957,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
           <button class="btn btn-secondary" style="width:auto;padding:9px 14px;font-size:13px;" onclick="window.toggleOptionsMenu()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 5v2M12 17v2M5 12h2M17 12h2M7.5 7.5l1.4 1.4M15.1 15.1l1.4 1.4M7.5 16.5l1.4-1.4M15.1 8.9l1.4-1.4"/></svg> Options</button>
           <div id="optionsMenu" class="options-dropdown" style="display:none;"></div>
         </div>
-        <button class="btn btn-primary" style="width:auto;padding:9px 16px;font-size:13px;" onclick="window.switchTab('add')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Add Car</button>
+        <button class="btn btn-primary" style="width:auto;padding:9px 16px;font-size:13px;" onclick="window.openNewCar()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Add Car</button>
       </div>
     </div>
     <div class="pill-row" id="inv-type-filters" style="margin-bottom:8px;">
@@ -1021,37 +1046,166 @@ input:focus, textarea:focus { border-color: var(--accent); }
     </div>
   </div>
 
-  <!-- EDIT CAR -->
+  <!-- EDIT CAR — full vehicle editor (also used for Add Car). Fields mirror D2C's "Edit a Vehicle" + CarFax.
+       Everything here can feed the dealer website (see docs/DEALER-WEBSITE-PLAN.md). Cost + notes stay internal. -->
   <div id="tab-editcar" style="display:none;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button class="btn btn-secondary" style="width:auto;padding:8px 12px;" onclick="window.closeEditCar()">← Cancel</button>
-        <div class="section-title" style="margin-bottom:0;">Edit Vehicle</div>
+    <div class="ve-bar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button class="btn btn-secondary" style="width:auto;padding:8px 12px;" onclick="window.closeEditCar()">← Back</button>
+        <div style="min-width:0;">
+          <div class="section-title" id="veTitle" style="margin-bottom:0;">Edit Vehicle</div>
+          <div id="veSubtitle" style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
       </div>
-      <button class="btn btn-primary" style="width:auto;padding:9px 20px;" onclick="window.saveEditCar()">💾 Save</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" style="width:auto;padding:9px 14px;" onclick="window.saveEditCar(false)">💾 Save</button>
+        <button class="btn btn-primary" style="width:auto;padding:9px 16px;" onclick="window.saveEditCar(true)">Save &amp; close</button>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="ve-nav" id="veNav">
+      <a href="#ve-status">Status</a><a href="#ve-general">General</a><a href="#ve-info">Vehicle info</a><a href="#ve-desc">Descriptions</a><a href="#ve-warranty">Warranty</a><a href="#ve-options">Options</a><a href="#ve-media">Photos &amp; media</a><a href="#ve-buyer">Buyer</a>
+    </div>
+
+    <div class="card" id="ve-status">
       <div class="config-title">Status</div>
       <div class="row">
+        <div class="input-group"><label>Status</label>
+          <select id="ecCondition"><option>Used</option><option>New</option><option>Certified</option><option>Demo</option></select>
+        </div>
         <div class="input-group"><label>Category</label>
-          <select id="ecCategory"><option>Sedan</option><option>SUV</option><option>Truck</option><option>Coupe</option><option>Hatchback</option><option>Minivan</option><option>Convertible</option><option>Wagon</option></select>
-        </div>
-        <div class="input-group"><label>Condition</label>
-          <select id="ecCondition"><option>Used</option><option>New</option><option>Certified</option></select>
+          <select id="ecCategory"><option>Sedan</option><option>SUV</option><option>Truck</option><option>Coupe</option><option>Hatchback</option><option>Minivan</option><option>Van</option><option>Convertible</option><option>Wagon</option><option>Other</option></select>
         </div>
       </div>
-      <div class="input-group" style="display:flex;align-items:center;gap:10px;margin-top:4px;">
-        <input type="checkbox" id="ecPosted" style="width:auto;">
-        <label style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text);">Marked as posted on Facebook (your status only — not shared with teammates)</label>
+      <div class="row">
+        <div class="input-group"><label>Delivery status</label>
+          <select id="ecDeliveryStatus"><option value="">In stock</option><option value="transit">In transit</option><option value="production">In production</option></select>
+        </div>
+        <div class="input-group"><label>Price display</label>
+          <select id="ecPriceMode"><option value="">Show the price</option><option value="negotiable">Show price + "Negotiable"</option><option value="call">Hide price ("Call for price")</option></select>
+        </div>
       </div>
-      <div class="input-group" style="display:flex;align-items:center;gap:10px;margin-top:4px;">
-        <input type="checkbox" id="ecPublished" style="width:auto;" checked>
-        <label style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text);">Published on website (uncheck if this car has no live D2C page)</label>
+      <label class="ve-check"><input type="checkbox" id="ecPublished"> <span><b>Published on the dealer website</b> (shows on the public inventory pages)</span></label>
+      <label class="ve-check"><input type="checkbox" id="ecSoldAsIs"> <span>Sold as is</span></label>
+      <label class="ve-check"><input type="checkbox" id="ecCertified"> <span>Certified pre-owned</span></label>
+      <label class="ve-check"><input type="checkbox" id="ecPosted"> <span>Marked as posted on Facebook <span style="color:var(--muted)">(your status only, not shared with teammates)</span></span></label>
+    </div>
+
+    <div class="card" id="ve-general">
+      <div class="config-title">General information</div>
+      <div class="input-group"><label>VIN</label>
+        <div style="display:flex;gap:8px;"><input type="text" id="ecVin" autocapitalize="characters" maxlength="17" style="flex:1;font-family:monospace;letter-spacing:1px;"><button type="button" class="btn btn-secondary" style="width:auto;padding:8px 12px;white-space:nowrap;" onclick="window.veDecodeVin()">🔎 Decode VIN</button></div>
+        <div id="veVinMsg" style="font-size:11px;color:var(--muted);margin-top:4px;">Decode fills year, make, model, trim, body, doors, drivetrain, fuel and engine (only empty boxes).</div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Stock # *</label><input type="text" id="ecStock" autocapitalize="characters"></div>
+        <div class="input-group"><label>OEM ID</label><input type="text" id="ecOemId"></div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Make *</label><input type="text" id="ecMake" list="veMakes"></div>
+        <div class="input-group"><label>Model *</label><input type="text" id="ecModel"></div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Year *</label><input type="number" id="ecYear" min="1920" max="2100"></div>
+        <div class="input-group"><label>Package (optional)</label><input type="text" id="ecPackageEn" placeholder="e.g. Sun & Safety"></div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Version / trim (English)</label><input type="text" id="ecTrim" maxlength="100" placeholder="e.g. Preferred AWD"></div>
+        <div class="input-group"><label>Version (français)</label><input type="text" id="ecTrimFr" maxlength="100" placeholder="ex. Preferred TI"></div>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="ve-info">
+      <div class="config-title">Vehicle information</div>
+      <div class="input-group"><label>Ad title</label><input type="text" id="ecAdTitle" maxlength="120" placeholder="Left empty → Year Make Model Trim"></div>
+      <div class="row">
+        <div class="input-group"><label>Odometer (km)</label><input type="number" id="ecOdometer" min="0"></div>
+        <div class="input-group" style="display:flex;align-items:flex-end;"><label class="ve-check" style="margin:0 0 10px;"><input type="checkbox" id="ecRealOdo" checked> <span>Real odometer reading</span></label></div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Displayed price ($)</label><input type="number" id="ecPrice" min="0"></div>
+        <div class="input-group"><label>Original price / MSRP ($)</label><input type="number" id="ecOrigPrice" min="0" placeholder="Shown crossed-out if higher"></div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Average market price ($)</label><input type="number" id="ecMarketPrice" min="0"></div>
+        <div class="input-group"><label>Cost ($) 🔒 internal</label><input type="number" id="ecCost" min="0" placeholder="Never published"></div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Transmission</label>
+          <select id="ecTransmission"><option value="">—</option><option>Automatic</option><option>Manual</option><option>CVT</option></select>
+        </div>
+        <div class="input-group"><label>Speeds</label>
+          <select id="ecTransSpeeds"><option value="">—</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Drivetrain</label>
+          <select id="ecDrivetrain"><option value="">—</option><option value="FWD">Front-wheel drive (FWD)</option><option value="RWD">Rear-wheel drive (RWD)</option><option value="AWD">All-wheel drive (AWD)</option><option value="4WD">Four-wheel drive (4WD)</option></select>
+        </div>
+        <div class="input-group"><label>Fuel type</label>
+          <select id="ecFuelType"><option value="">—</option><option>Gasoline</option><option>Diesel</option><option>Hybrid</option><option>Plug-in Hybrid</option><option>Mild Hybrid</option><option>Electric</option><option>Flex Fuel</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Exterior colour</label><input type="text" id="ecExteriorColor" list="veColours"></div>
+        <div class="input-group"><label>Interior colour</label><input type="text" id="ecInteriorColor" list="veColours"></div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Engine</label><input type="text" id="ecEngine" placeholder="e.g. 2.0L"></div>
+        <div class="input-group"><label>Cylinders</label>
+          <div style="display:flex;gap:6px;"><select id="ecCylConfig" style="width:70px;"><option value="">—</option><option>I</option><option>V</option><option>H</option><option>R</option></select><select id="ecCylinders" style="flex:1;"><option value="">—</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="input-group"><label>Doors</label><select id="ecDoors"><option value="">—</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div class="input-group"><label>Passengers</label><select id="ecPassengers"><option value="">—</option><option>2</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>12</option><option>15</option></select></div>
+      </div>
+    </div>
+
+    <div class="card" id="ve-desc">
+      <div class="config-title">Descriptions</div>
+      <div class="input-group"><label>Description (français)</label><textarea id="ecDescFr" rows="7" class="ve-text" placeholder="Description publiée sur le site web…"></textarea></div>
+      <div class="input-group"><label>Description (English)</label><textarea id="ecDescEn" rows="7" class="ve-text" placeholder="Description shown on the website…"></textarea></div>
+      <div class="row">
+        <div class="input-group"><label>Repairs done (français)</label><textarea id="ecRepairsFr" rows="3" class="ve-text"></textarea></div>
+        <div class="input-group"><label>Repairs done (English)</label><textarea id="ecRepairsEn" rows="3" class="ve-text"></textarea></div>
+      </div>
+    </div>
+
+    <div class="card" id="ve-warranty">
+      <div class="config-title">Warranty</div>
+      <div class="row">
+        <div class="input-group"><label>Manufacturer warranty left</label>
+          <select id="ecMfrMonths"><option value="">None / unknown</option><option value="12">12 months</option><option value="24">24 months</option><option value="36">36 months</option><option value="48">48 months</option><option value="60">60 months</option><option value="72">72 months</option><option value="84">84 months</option><option value="96">96 months</option><option value="120">120 months</option></select>
+        </div>
+        <div class="input-group"><label>KM limit</label><input type="number" id="ecMfrKm" min="0" placeholder="e.g. 100000"></div>
+      </div>
+      <label class="ve-check"><input type="checkbox" id="ecMfrUnlimited"> <span>Unlimited km</span></label>
+      <div class="input-group" style="margin-top:8px;"><label>Warranty of fitness (Québec)</label>
+        <select id="ecFitness"><option value="">—</option><option value="A">A: 6 months or 10,000 km</option><option value="B">B: 3 months or 5,000 km</option><option value="C">C: 1 month or 1,700 km</option><option value="D">D: Legal warranty only</option></select>
+      </div>
+      <div class="input-group"><label>Notes 🔒 internal (never published)</label><textarea id="ecNotes" rows="2" style="resize:vertical;"></textarea></div>
+    </div>
+
+    <div class="card" id="ve-options">
+      <div class="config-title">Options</div>
+      <div class="config-desc">Tick what the car has. Shown on the website in French or English, and used in Facebook descriptions.</div>
+      <div id="veOptions"></div>
+      <div class="input-group" style="margin-top:10px;"><label>Other features (comma-separated)</label>
+        <textarea id="ecFeatures" rows="2" style="width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;resize:vertical;" placeholder="Anything not in the list above…"></textarea>
+      </div>
+    </div>
+
+    <div class="card" id="ve-media">
+      <div class="config-title">Photos &amp; media</div>
+      <div class="config-desc">The first photo is the cover on the website and on Facebook. Use ◀ ▶ to reorder and ★ to make a photo the cover.</div>
+      <div id="vePhotos" class="ve-photos"></div>
+      <label class="btn btn-secondary" id="veAddPhotos" style="display:inline-flex;width:auto;padding:9px 14px;margin:10px 0 14px;cursor:pointer;">📷 Add photos<input type="file" accept="image/*" multiple style="display:none;" onchange="window.veAddPhotos(event)"></label>
+      <div class="input-group"><label>📄 CarFax report link</label><input type="url" id="ecCarfax" placeholder="https://vhr.carfax.ca/..."></div>
+      <div class="input-group"><label>▶ YouTube video link</label><input type="url" id="ecYoutube" placeholder="https://youtu.be/..."></div>
+    </div>
+
+    <div class="card" id="ve-buyer">
       <div class="config-title">Buyer (once Sold/Delivered)</div>
       <div class="row">
         <div class="input-group"><label>Buyer Name</label><input type="text" id="ecBuyerName" placeholder="Who bought it"></div>
@@ -1060,65 +1214,10 @@ input:focus, textarea:focus { border-color: var(--accent); }
       <p style="font-size:11px;color:var(--muted);margin-top:6px;">Kept for your records — Delivered cars auto-archive 5 days after delivery (removed from Inventory, but this info + sale details stay logged for a year in case of a dispute).</p>
     </div>
 
-    <div class="card">
-      <div class="config-title">General Information</div>
-      <div class="row">
-        <div class="input-group"><label>VIN</label><input type="text" id="ecVin" autocapitalize="characters"></div>
-        <div class="input-group"><label>Stock #</label><input type="text" id="ecStock" autocapitalize="characters"></div>
-      </div>
-      <div class="input-group"><label>📄 CarFax link</label><input type="url" id="ecCarfax" placeholder="https://vhr.carfax.ca/..."></div>
-      <div class="row">
-        <div class="input-group"><label>Brand (Make)</label><input type="text" id="ecMake"></div>
-        <div class="input-group"><label>Model</label><input type="text" id="ecModel"></div>
-      </div>
-      <div class="row">
-        <div class="input-group"><label>Year</label><input type="number" id="ecYear"></div>
-        <div class="input-group"><label>Trim</label><input type="text" id="ecTrim"></div>
-      </div>
-    </div>
+    <button class="btn btn-primary" style="margin-bottom:20px;" onclick="window.saveEditCar(true)">💾 Save &amp; close</button>
 
-    <div class="card">
-      <div class="config-title">Vehicle Information</div>
-      <div class="input-group"><label>Notes / Ad Title</label><textarea id="ecNotes" rows="2" style="resize:vertical;"></textarea></div>
-      <div class="row">
-        <div class="input-group"><label>Odometer (Km)</label><input type="number" id="ecOdometer"></div>
-        <div class="input-group"><label>Displayed Price ($)</label><input type="number" id="ecPrice"></div>
-      </div>
-      <div class="row">
-        <div class="input-group"><label>Original Price / MSRP ($)</label><input type="number" id="ecOrigPrice"></div>
-        <div class="input-group"><label>Passengers</label><input type="number" id="ecPassengers"></div>
-      </div>
-      <div class="row">
-        <div class="input-group"><label>Transmission</label>
-          <select id="ecTransmission"><option value="">—</option><option>Automatic</option><option>Manual</option><option>CVT</option></select>
-        </div>
-        <div class="input-group"><label>Drivetrain</label>
-          <select id="ecDrivetrain"><option value="">—</option><option>FWD</option><option>RWD</option><option>AWD</option><option>4WD</option></select>
-        </div>
-      </div>
-      <div class="row">
-        <div class="input-group"><label>Exterior Color</label><input type="text" id="ecExteriorColor"></div>
-        <div class="input-group"><label>Interior Color</label><input type="text" id="ecInteriorColor"></div>
-      </div>
-      <div class="row">
-        <div class="input-group"><label>Doors</label><input type="number" id="ecDoors"></div>
-        <div class="input-group"><label>Fuel Type</label>
-          <select id="ecFuelType"><option value="">—</option><option>Gasoline</option><option>Diesel</option><option>Hybrid</option><option>Electric</option><option>Flex Fuel</option></select>
-        </div>
-      </div>
-      <div class="row">
-        <div class="input-group"><label>Engine</label><input type="text" id="ecEngine" placeholder="e.g. 1.6L I4"></div>
-        <div class="input-group"><label>Cylinders</label><input type="text" id="ecCylinders"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="config-title">Features</div>
-      <div class="config-desc">Comma-separated. Pulled from D2C when available.</div>
-      <textarea id="ecFeatures" rows="3" style="width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;resize:vertical;" placeholder="Heated Seats, Backup Camera, Bluetooth…"></textarea>
-    </div>
-
-    <button class="btn btn-primary" style="margin-bottom:20px;" onclick="window.saveEditCar()">💾 Save Changes</button>
+    <datalist id="veMakes"><option>Acura</option><option>Audi</option><option>BMW</option><option>Buick</option><option>Cadillac</option><option>Chevrolet</option><option>Chrysler</option><option>Dodge</option><option>Fiat</option><option>Ford</option><option>Genesis</option><option>GMC</option><option>Honda</option><option>Hyundai</option><option>Infiniti</option><option>Jaguar</option><option>Jeep</option><option>Kia</option><option>Land Rover</option><option>Lexus</option><option>Lincoln</option><option>Mazda</option><option>Mercedes-Benz</option><option>MINI</option><option>Mitsubishi</option><option>Nissan</option><option>Polestar</option><option>Porsche</option><option>RAM</option><option>Rivian</option><option>Subaru</option><option>Tesla</option><option>Toyota</option><option>Volkswagen</option><option>Volvo</option></datalist>
+    <datalist id="veColours"><option>Black</option><option>White</option><option>Grey</option><option>Dark grey</option><option>Silver</option><option>Blue</option><option>Dark blue</option><option>Light blue</option><option>Red</option><option>Burgundy</option><option>Green</option><option>Dark green</option><option>Brown</option><option>Beige</option><option>Tan</option><option>Gold</option><option>Orange</option><option>Yellow</option><option>Purple</option><option>Bronze</option><option>Charcoal</option></datalist>
   </div>
 
   <!-- SETUP -->
@@ -6143,7 +6242,11 @@ window.addCar = function() {
   window.switchTab('inventory');
 };
 
-let editingCarId = null;
+// ============ VEHICLE EDITOR (Add + Edit) ============
+// One full editor for new and existing cars (fields mirror D2C's "Edit a Vehicle" + CarFax/YouTube).
+// Website-facing data (descriptions, options, photos order…) feeds the dealer website bridge —
+// see docs/DEALER-WEBSITE-PLAN.md. `cost` and `notes` are internal and must never be published.
+let editingCarId = null; // car id, or 'new' while adding
 const EDIT_CAR_FIELDS = {
   ecCategory: 'bodyStyle', ecCondition: 'condition', ecVin: 'vin', ecStock: 'stock', ecCarfax: 'carfax',
   ecMake: 'make', ecModel: 'model', ecYear: 'year', ecTrim: 'trim', ecNotes: 'notes',
@@ -6152,41 +6255,267 @@ const EDIT_CAR_FIELDS = {
   ecInteriorColor: 'interiorColor', ecDoors: 'doors', ecFuelType: 'fuelType',
   ecEngine: 'engine', ecCylinders: 'cylinders',
   ecBuyerName: 'buyerName', ecBuyerPhone: 'buyerPhone',
+  // full-editor fields
+  ecDeliveryStatus: 'deliveryStatus', ecPriceMode: 'priceMode', ecOemId: 'oemId', ecPackageEn: 'packageEn',
+  ecTrimFr: 'trimFr', ecAdTitle: 'adTitle', ecMarketPrice: 'marketPrice', ecCost: 'cost',
+  ecTransSpeeds: 'transSpeeds', ecCylConfig: 'cylConfig', ecDescFr: 'descriptionFr', ecDescEn: 'description',
+  ecRepairsFr: 'repairsFr', ecRepairsEn: 'repairsEn', ecMfrMonths: 'mfrWarrantyMonths', ecMfrKm: 'mfrWarrantyKm',
+  ecFitness: 'fitnessWarranty', ecYoutube: 'youtube',
 };
-window.openEditCar = function(id) {
+const EDIT_CAR_CHECKS = { ecSoldAsIs: 'soldAsIs', ecCertified: 'certified', ecRealOdo: 'realOdometer', ecMfrUnlimited: 'mfrWarrantyUnlimited' };
+const EDIT_CAR_UPPER = new Set(['ecStock', 'ecVin']);
+
+// Bilingual option checklist (keys are stored on the car: car.options = ['heatedSeats', …]).
+const VEHICLE_OPTIONS = {
+  exterior: { en: 'Exterior', fr: 'Extérieur', items: [
+    ['alloyWheels','Alloy wheels','Roues en alliage'], ['steelWheels','Steel wheels','Roues en acier'],
+    ['sunroof','Sunroof','Toit ouvrant'], ['panoRoof','Panoramic sunroof','Toit ouvrant panoramique'],
+    ['ledLights','LED headlights','Phares à DEL'], ['fogLights','Fog lights','Phares antibrouillard'],
+    ['autoLights','Automatic headlights','Phares automatiques'], ['heatedMirrors','Heated mirrors','Rétroviseurs chauffants'],
+    ['powerMirrors','Power mirrors','Rétroviseurs électriques'], ['roofRails','Roof rails','Barres de toit'],
+    ['rearSpoiler','Rear spoiler','Aileron arrière'], ['tintedWindows','Tinted windows','Vitres teintées'],
+    ['powerLiftgate','Power liftgate','Hayon à commande électrique'], ['rearWiper','Rear wiper','Essuie-glace arrière'],
+    ['trailerHitch','Trailer hitch','Attache-remorque'], ['runningBoards','Running boards','Marchepieds'],
+    ['tonneau','Tonneau / box cover','Couvre-caisse'],
+  ]},
+  interior: { en: 'Interior', fr: 'Intérieur', items: [
+    ['ac','Air conditioning','Climatisation'], ['dualClimate','Dual-zone climate control','Climatisation bizone'],
+    ['heatedSeats','Heated front seats','Sièges avant chauffants'], ['heatedRearSeats','Heated rear seats','Sièges arrière chauffants'],
+    ['ventSeats','Ventilated seats','Sièges ventilés'], ['heatedWheel','Heated steering wheel','Volant chauffant'],
+    ['leather','Leather seats','Sièges en cuir'], ['cloth','Cloth seats','Sièges en tissu'],
+    ['powerSeat','Power driver seat','Siège conducteur électrique'], ['memorySeat','Memory seat','Siège à mémoire'],
+    ['thirdRow','Third-row seating','3e rangée de sièges'], ['powerWindows','Power windows','Vitres électriques'],
+    ['powerLocks','Power locks','Verrouillage électrique'], ['keyless','Keyless entry','Entrée sans clé'],
+    ['pushStart','Push-button start','Démarrage par bouton-poussoir'], ['remoteStart','Remote start','Démarreur à distance'],
+    ['tiltWheel','Tilt / telescopic steering','Volant inclinable et télescopique'], ['rearDefrost','Rear defroster','Dégivreur arrière'],
+    ['cargoCover','Cargo cover','Couvre-bagages'],
+  ]},
+  performance: { en: 'Performance', fr: 'Performance', items: [
+    ['turbo','Turbo','Turbo'], ['sportMode','Sport mode','Mode sport'], ['ecoMode','Eco mode','Mode Éco'],
+    ['paddles','Paddle shifters','Palettes de changement de vitesse'], ['towPackage','Towing package','Ensemble de remorquage'],
+    ['powerSteering','Power steering','Direction assistée'], ['limitedSlip','Limited-slip differential','Différentiel autobloquant'],
+  ]},
+  technology: { en: 'Technology', fr: 'Technologie', items: [
+    ['carplay','Apple CarPlay','Apple CarPlay'], ['androidAuto','Android Auto','Android Auto'], ['bluetooth','Bluetooth','Bluetooth'],
+    ['navigation','Navigation system','Système de navigation'], ['backupCam','Backup camera','Caméra de recul'],
+    ['cam360','360° camera','Caméra 360°'], ['touchscreen','Touchscreen','Écran tactile'], ['wirelessCharge','Wireless charging','Recharge sans fil'],
+    ['usb','USB ports','Ports USB'], ['premiumAudio','Premium audio','Système audio haut de gamme'],
+    ['satRadio','Satellite radio','Radio satellite'], ['cruise','Cruise control','Régulateur de vitesse'],
+    ['adaptiveCruise','Adaptive cruise control','Régulateur de vitesse adaptatif'], ['wheelAudio','Steering-wheel audio controls','Commandes audio au volant'],
+    ['hud','Head-up display','Affichage tête haute'], ['digitalCluster','Digital instrument cluster','Instrumentation numérique'],
+  ]},
+  security: { en: 'Safety & security', fr: 'Sécurité', items: [
+    ['abs','ABS brakes','Freins ABS'], ['stability','Stability control','Contrôle de stabilité'], ['traction','Traction control','Antipatinage'],
+    ['frontAirbags','Front airbags','Coussins gonflables avant'], ['sideAirbags','Side airbags','Coussins gonflables latéraux'],
+    ['curtainAirbags','Curtain airbags','Rideaux gonflables'], ['blindSpot','Blind-spot monitoring','Surveillance des angles morts'],
+    ['laneKeep','Lane-keeping assist','Aide au maintien de voie'], ['laneDeparture','Lane-departure warning','Avertissement de sortie de voie'],
+    ['autoBrake','Automatic emergency braking','Freinage d’urgence automatique'], ['rearCross','Rear cross-traffic alert','Alerte de circulation transversale arrière'],
+    ['parkSensors','Parking sensors','Capteurs de stationnement'], ['driverAttention','Driver attention warning','Avertisseur de vigilance du conducteur'],
+    ['tpms','Tire-pressure monitoring','Surveillance de la pression des pneus'], ['childLocks','Child safety locks','Serrures de sécurité pour enfants'],
+    ['antiTheft','Anti-theft system','Système antivol'], ['hillStart','Hill-start assist','Aide au démarrage en pente'],
+  ]},
+};
+const VEHICLE_OPTION_INDEX = {};
+Object.values(VEHICLE_OPTIONS).forEach(g => g.items.forEach(([k, en, fr]) => { VEHICLE_OPTION_INDEX[k] = { en, fr }; }));
+window.VEHICLE_OPTIONS = VEHICLE_OPTIONS; // the website bridge reads the same labels
+
+const veEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const veNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// Set a field; a <select> that doesn't list the stored value gets it added (so saving never wipes data).
+function veSetVal(el, v) {
+  v = v == null ? '' : String(v);
+  if (el.tagName === 'SELECT' && v && ![...el.options].some(o => o.value === v)) {
+    const o = document.createElement('option'); o.value = v; o.textContent = v; o.dataset.extra = '1'; el.appendChild(o);
+  }
+  el.value = v;
+}
+
+function veRenderOptions(car) {
+  const box = document.getElementById('veOptions');
+  if (!box) return;
+  const have = new Set(Array.isArray(car.options) ? car.options : []);
+  // Cars imported from D2C carry features as text — pre-tick matching options.
+  const feats = new Set((Array.isArray(car.features) ? car.features : String(car.features || '').split(',')).map(veNorm).filter(Boolean));
+  if (!have.size && feats.size) Object.entries(VEHICLE_OPTION_INDEX).forEach(([k, l]) => { if (feats.has(veNorm(l.en)) || feats.has(veNorm(l.fr))) have.add(k); });
+  box.innerHTML = Object.entries(VEHICLE_OPTIONS).map(([gk, g]) => `
+    <div class="ve-opt-group"><div class="ve-opt-head">${veEsc(g.en)} <span>· ${veEsc(g.fr)}</span></div>
+      <div class="ve-opt-grid">${g.items.map(([k, en, fr]) => `<label class="ve-opt" title="${veEsc(fr)}"><input type="checkbox" data-opt="${k}" ${have.has(k) ? 'checked' : ''}> <span>${veEsc(en)}</span></label>`).join('')}</div>
+    </div>`).join('');
+}
+function veReadOptions() {
+  return [...document.querySelectorAll('#veOptions input[data-opt]:checked')].map(i => i.dataset.opt);
+}
+
+function veRenderPhotos() {
+  const box = document.getElementById('vePhotos');
+  const addBtn = document.getElementById('veAddPhotos');
+  if (!box) return;
+  const car = editingCarId === 'new' ? null : cars.find(c => c.id === editingCarId);
+  if (!car) {
+    box.innerHTML = `<div class="ve-empty">💾 Save the car first, then add its photos here.</div>`;
+    if (addBtn) addBtn.style.display = 'none';
+    return;
+  }
+  if (addBtn) addBtn.style.display = 'inline-flex';
+  const list = car.photos || [];
+  if (!list.length) { box.innerHTML = `<div class="ve-empty">No photos yet.</div>`; return; }
+  box.innerHTML = list.map((p, i) => {
+    const src = p.url || p.data || '';
+    const media = p.type === 'video' ? '<div class="ve-ph-ph">▶️</div>' : src ? `<img src="${veEsc(src)}" loading="lazy" onclick="window.viewPhoto(this.src)">` : '<div class="ve-ph-ph">⏳</div>';
+    return `<div class="ve-ph ${i === 0 ? 'cover' : ''}">${media}
+      ${i === 0 ? '<span class="ve-ph-badge">Cover</span>' : ''}
+      <div class="ve-ph-tools">
+        <button type="button" title="Move left" ${i === 0 ? 'disabled' : ''} onclick="window.vePhotoMove(${i},-1)">◀</button>
+        <button type="button" title="Make cover" ${i === 0 ? 'disabled' : ''} onclick="window.vePhotoCover(${i})">★</button>
+        <button type="button" title="Move right" ${i === list.length - 1 ? 'disabled' : ''} onclick="window.vePhotoMove(${i},1)">▶</button>
+        <button type="button" title="Delete" class="del" onclick="window.vePhotoDelete(${i})">✕</button>
+      </div></div>`;
+  }).join('');
+}
+function veCar() { return editingCarId === 'new' ? null : cars.find(c => c.id === editingCarId); }
+function vePhotosChanged(car) {
+  car.photoOrder = (car.photos || []).map(p => p.id).filter(Boolean); // order travels with the car doc (cloud keeps photos by id)
+  saveCars(); veRenderPhotos();
+}
+window.vePhotoMove = function (i, dir) {
+  const car = veCar(); if (!car) return;
+  const j = i + dir; if (j < 0 || j >= car.photos.length) return;
+  [car.photos[i], car.photos[j]] = [car.photos[j], car.photos[i]];
+  vePhotosChanged(car);
+};
+window.vePhotoCover = function (i) {
+  const car = veCar(); if (!car || i <= 0) return;
+  car.photos.unshift(car.photos.splice(i, 1)[0]);
+  vePhotosChanged(car);
+};
+window.vePhotoDelete = async function (i) {
+  const car = veCar(); if (!car) return;
+  if (!confirm('Delete this photo?')) return;
+  await window.deletePhoto(car.id, i);
+  car.photoOrder = (car.photos || []).map(p => p.id).filter(Boolean);
+  veRenderPhotos();
+};
+window.veAddPhotos = function (event) {
+  const car = veCar(); if (!car) return;
+  window.handleUpload(event, car.id);
+  // handleUpload reads files asynchronously — refresh the grid as they land.
+  let n = 0; const t = setInterval(() => { veRenderPhotos(); if (++n > 20) clearInterval(t); }, 400);
+  event.target.value = '';
+};
+
+// VIN decode (NHTSA vPIC — free, no key). Only fills EMPTY boxes so nothing typed gets overwritten.
+window.veDecodeVin = async function () {
+  const vinEl = document.getElementById('ecVin'), msg = document.getElementById('veVinMsg');
+  const vin = vinEl.value.trim().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, '');
+  vinEl.value = vin;
+  if (vin.length !== 17) { msg.textContent = '⚠️ A VIN has 17 characters (no I, O or Q).'; return; }
+  msg.textContent = '⏳ Decoding…';
+  try {
+    const r = await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/' + vin + '?format=json');
+    const d = ((await r.json()).Results || [])[0] || {};
+    if (!d.Make) { msg.textContent = '⚠️ VIN not recognized. Check it and try again.'; return; }
+    const body = String(d.BodyClass || '');
+    const cat = /sport utility|suv|crossover/i.test(body) ? 'SUV' : /pickup/i.test(body) ? 'Truck' : /minivan/i.test(body) ? 'Minivan'
+      : /\bvan\b/i.test(body) ? 'Van' : /hatchback|liftback/i.test(body) ? 'Hatchback' : /coupe/i.test(body) ? 'Coupe'
+      : /convertible|cabriolet/i.test(body) ? 'Convertible' : /wagon/i.test(body) ? 'Wagon' : /sedan|saloon/i.test(body) ? 'Sedan' : '';
+    const drive = String(d.DriveType || '');
+    const dt = /4wd|4x4|four/i.test(drive) ? '4WD' : /awd|all/i.test(drive) ? 'AWD' : /rwd|rear/i.test(drive) ? 'RWD' : /fwd|front/i.test(drive) ? 'FWD' : '';
+    const elec = String(d.ElectrificationLevel || '');
+    const fuel = /phev|plug/i.test(elec) ? 'Plug-in Hybrid' : /mhev|mild/i.test(elec) ? 'Mild Hybrid' : /hev|hybrid/i.test(elec) ? 'Hybrid'
+      : /electric/i.test(d.FuelTypePrimary || '') ? 'Electric' : /diesel/i.test(d.FuelTypePrimary || '') ? 'Diesel'
+      : /flex/i.test(d.FuelTypePrimary || '') ? 'Flex Fuel' : /gasoline/i.test(d.FuelTypePrimary || '') ? 'Gasoline' : '';
+    const disp = parseFloat(d.DisplacementL);
+    const cfg = String(d.EngineConfiguration || '');
+    const fill = {
+      ecYear: d.ModelYear, ecMake: String(d.Make).toLowerCase().replace(/(^|[\s-])[a-z]/g, s => s.toUpperCase()),
+      ecModel: d.Model, ecTrim: [d.Trim, d.Series].filter(Boolean).join(' '), ecCategory: cat, ecDrivetrain: dt, ecFuelType: fuel,
+      ecDoors: d.Doors, ecEngine: disp ? disp.toFixed(1) + 'L' : '', ecCylinders: d.EngineCylinders,
+      ecCylConfig: /v-?shaped|^v/i.test(cfg) ? 'V' : /in-?line/i.test(cfg) ? 'I' : /horizontal|flat|boxer/i.test(cfg) ? 'H' : '',
+      ecTransmission: /cvt|continuously/i.test(d.TransmissionStyle || '') ? 'CVT' : /manual/i.test(d.TransmissionStyle || '') ? 'Manual' : /auto/i.test(d.TransmissionStyle || '') ? 'Automatic' : '',
+      ecTransSpeeds: d.TransmissionSpeeds,
+    };
+    if (/^(bmw|gmc|ram|mini)$/i.test(d.Make)) fill.ecMake = d.Make.toUpperCase();
+    let n = 0;
+    Object.entries(fill).forEach(([id, v]) => {
+      const el = document.getElementById(id);
+      if (!el || v == null || String(v).trim() === '' || String(v).trim() === '0') return;
+      // A select's first option is its "empty" state (e.g. Category defaults to Sedan) → treat as empty only for real blanks.
+      if (String(el.value || '').trim() && !(id === 'ecCategory' && editingCarId === 'new')) return;
+      veSetVal(el, String(v).trim()); n++;
+    });
+    msg.textContent = n ? `✅ ${d.ModelYear || ''} ${fill.ecMake} ${d.Model || ''}: filled ${n} empty box${n === 1 ? '' : 'es'}. Check them before saving.` : '✅ VIN is valid. All those boxes were already filled.';
+  } catch (e) {
+    msg.textContent = '⚠️ Could not reach the VIN service (offline?).';
+  }
+};
+
+function veOpen(car, isNew) {
+  document.querySelectorAll("#tab-editcar option[data-extra]").forEach(o => o.remove());
+  Object.keys(EDIT_CAR_FIELDS).forEach(elId => { const el = document.getElementById(elId); if (el) veSetVal(el, car[EDIT_CAR_FIELDS[elId]] ?? ''); });
+  Object.keys(EDIT_CAR_CHECKS).forEach(elId => { const el = document.getElementById(elId); if (el) el.checked = !!car[EDIT_CAR_CHECKS[elId]]; });
+  document.getElementById('ecRealOdo').checked = car.realOdometer !== false;
+  document.getElementById('ecPosted').checked = isNew ? false : myPostedState(car).posted;
+  document.getElementById('ecPublished').checked = isNew ? false : car.published !== false;
+  // "Other features" = free-text features that aren't one of the ticked options
+  const optLabels = new Set(Object.values(VEHICLE_OPTION_INDEX).flatMap(l => [veNorm(l.en), veNorm(l.fr)]));
+  const feats = Array.isArray(car.features) ? car.features : String(car.features || '').split(',').map(s => s.trim()).filter(Boolean);
+  document.getElementById('ecFeatures').value = feats.filter(f => !optLabels.has(veNorm(f))).join(', ');
+  veRenderOptions(car);
+  document.getElementById('veTitle').textContent = isNew ? 'Add a vehicle' : 'Edit vehicle';
+  document.getElementById('veSubtitle').textContent = isNew ? 'Fill what you know. Only Stock #, Make, Model and Year are required.' : [car.year, car.make, car.model, car.trim].filter(Boolean).join(' ') + (car.stock ? ' · #' + car.stock : '');
+  document.getElementById('veVinMsg').textContent = 'Decode fills year, make, model, trim, body, doors, drivetrain, fuel and engine (only empty boxes).';
+  veRenderPhotos();
+  window.switchTab('editcar');
+  window.scrollTo({ top: 0 });
+}
+window.openNewCar = function () {
+  editingCarId = 'new';
+  veOpen({ condition: 'Used', bodyStyle: 'Sedan', realOdometer: true, photos: [] }, true);
+};
+window.openEditCar = function (id) {
   const car = cars.find(c => c.id === id);
   if (!car) return;
   editingCarId = id;
-  Object.keys(EDIT_CAR_FIELDS).forEach(elId => {
-    const el = document.getElementById(elId);
-    if (el) el.value = car[EDIT_CAR_FIELDS[elId]] ?? '';
-  });
-  document.getElementById('ecPosted').checked = myPostedState(car).posted;
-  document.getElementById('ecPublished').checked = car.published !== false;
-  document.getElementById('ecFeatures').value = Array.isArray(car.features) ? car.features.join(', ') : (car.features || '');
-  window.switchTab('editcar');
+  veOpen(car, false);
 };
-window.closeEditCar = function() { editingCarId = null; window.switchTab('inventory'); };
-window.saveEditCar = function() {
-  const car = cars.find(c => c.id === editingCarId);
-  if (!car) return;
-  const newStock = document.getElementById('ecStock').value.trim().toUpperCase();
+window.closeEditCar = function () { editingCarId = null; window.switchTab('inventory'); };
+window.saveEditCar = function (close) {
+  const isNew = editingCarId === 'new';
+  const car = isNew ? null : cars.find(c => c.id === editingCarId);
+  if (!isNew && !car) return;
+  const val = id => document.getElementById(id).value.trim();
+  const newStock = val('ecStock').toUpperCase();
   if (!newStock) { showToast('⚠️ Stock number required!'); return; }
-  if (cars.some(c => c.id !== editingCarId && c.stock === newStock)) { showToast('⚠️ Another car already uses that stock number!'); return; }
+  if (!val('ecMake') || !val('ecModel') || !val('ecYear')) { showToast('⚠️ Make, Model and Year are required.'); return; }
+  if (cars.some(c => c.id !== editingCarId && String(c.stock || '').toUpperCase() === newStock)) { showToast('⚠️ Another car already uses that stock number!'); return; }
+  const target = car || { id: Date.now(), photos: [], posted: false, addedAt: new Date().toLocaleDateString(), scannedAt: Date.now(), source: 'manual' };
   Object.keys(EDIT_CAR_FIELDS).forEach(elId => {
     const el = document.getElementById(elId);
     if (!el) return;
-    car[EDIT_CAR_FIELDS[elId]] = elId === 'ecStock' ? newStock : elId === 'ecVin' ? el.value.trim().toUpperCase() : el.value.trim();
+    target[EDIT_CAR_FIELDS[elId]] = EDIT_CAR_UPPER.has(elId) ? el.value.trim().toUpperCase() : el.value.trim();
   });
-  setMyPosted(car, document.getElementById('ecPosted').checked);
-  car.published = document.getElementById('ecPublished').checked;
-  const featuresRaw = document.getElementById('ecFeatures').value.trim();
-  car.features = featuresRaw ? featuresRaw.split(',').map(f => f.trim()).filter(Boolean) : [];
+  Object.keys(EDIT_CAR_CHECKS).forEach(elId => { target[EDIT_CAR_CHECKS[elId]] = document.getElementById(elId).checked; });
+  target.published = document.getElementById('ecPublished').checked;
+  target.options = veReadOptions();
+  // features = ticked options (English labels, used by Facebook posting) + free-text extras
+  const extras = val('ecFeatures') ? val('ecFeatures').split(',').map(f => f.trim()).filter(Boolean) : [];
+  target.features = [...target.options.map(k => VEHICLE_OPTION_INDEX[k].en), ...extras];
+  target.updatedAt = Date.now();
+  if (isNew) { cars.unshift(target); editingCarId = target.id; }
+  setMyPosted(target, document.getElementById('ecPosted').checked);
   saveCars();
+  if (typeof renderCars === 'function') renderCars();
   if (currentUser) autoPushToCloud(true);
-  showToast('✅ Vehicle updated!');
-  editingCarId = null;
-  window.switchTab('inventory');
+  if (close) {
+    showToast(isNew ? '✅ Vehicle added!' : '✅ Vehicle updated!');
+    editingCarId = null;
+    window.switchTab('inventory');
+  } else {
+    showToast(isNew ? '✅ Vehicle added. You can add its photos now.' : '✅ Saved');
+    document.getElementById('veTitle').textContent = 'Edit vehicle';
+    document.getElementById('veSubtitle').textContent = [target.year, target.make, target.model, target.trim].filter(Boolean).join(' ') + ' · #' + target.stock;
+    veRenderPhotos();
+  }
 };
 
 window.toggleCard = function(id) {
@@ -6366,7 +6695,8 @@ window.deletePhoto = async function(carId, idx) {
   }
   car.photos.splice(idx, 1);
   saveCars();
-  document.getElementById('grid-'+carId).innerHTML = renderPhotos(car);
+  const grid = document.getElementById('grid-'+carId); // card may not be on screen (e.g. vehicle editor)
+  if (grid) grid.innerHTML = renderPhotos(car);
   updateStats();
   showToast('🗑️ Photo removed');
 };
@@ -6688,7 +7018,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.63.3';
+const CURRENT_VERSION = '3.64.0';
 
 async function autoCheckVersion(silent = true) {
   try {
