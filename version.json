@@ -1,5 +1,5 @@
 {
-  "version": "3.61.0",
+  "version": "3.61.1",
   "releaseDate": "2026-12-08",
-  "changelog": "NEW: post straight from the Hull Hyundai website — with extension v1.3.0 every car on hullhyundai.com shows whether YOU posted it, plus a Post button (cars posted there are marked posted here, and added if missing). Fixes: sign-in no longer skips the first cloud sync/photo load (Lead Web embed bug); D2C non-vehicle pages can't create junk cars anymore."
+  "changelog": "Extension v1.3.1 is out (auto-updates): post straight from the Hull Hyundai website. Every car on hullhyundai.com (FR + EN) shows whether YOU posted it, with a Post button that opens Facebook beside the dealer page with the clean dealer description + photos already filled in. Cars posted there are marked posted here (and added if missing)."
 }
