@@ -1015,6 +1015,8 @@ input:focus, textarea:focus { border-color: var(--accent); }
   </div>
 </div>
 <script>
+// A "deal": the dealer's original price is above today's price -> show it struck through ("était / was").
+function carDeal(car) { const p = +car.price, o = +car.origPrice; return p > 0 && o > p ? o : 0; }
   // Play the dashing Swiftly logo the instant the login gate is on screen.
   (function () {
     var h = document.getElementById('gateLogo');
@@ -1109,6 +1111,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
       <div class="inv-toolbar-actions">
         <button class="icon-btn" title="Scout Facebook — find what's not posted" onclick="window.scoutFacebook()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
         <button class="icon-btn" title="Relist on Facebook — renew stale listings" onclick="window.relistFacebook()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+        <button class="icon-btn" title="Print window sheets for the cars shown (étiquettes)" onclick="window.printShownSheets()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg></button>
         <select id="sort-select" class="sort-select" title="Sort" onchange="window.setSort(this.value)">
           <option value="default">Sort: Default</option>
           <option value="days-desc">Most days on lot</option>
@@ -4641,7 +4644,7 @@ window.addEventListener('message', function(e) {
       car = {
         id: Date.now() + i, stock, vin, photos: [], posted: false, scannedAt: Date.now(),
         year: v.year || '', make: v.make || '', model: v.model || '', trim: v.trim || '',
-        price: v.price || '', odometer: v.odometer || '', transmission: v.transmission || '',
+        price: v.price || '', origPrice: v.origPrice || '', odometer: v.odometer || '', transmission: v.transmission || '',
         drivetrain: v.drivetrain || '', exteriorColor: v.exteriorColor || '', interiorColor: v.interiorColor || '',
         fuelType: v.fuelType || '', engine: v.engine || '', bodyStyle: v.bodyStyle || '', doors: v.doors || '',
         condition: conditionFromStock(stock, v.condition || 'Used'),
@@ -4938,12 +4941,13 @@ function renderCars(list_) {
       <td class="col-doors">${car.doors||'—'}</td>
       <td class="col-odometer">${car.odometer?Number(car.odometer).toLocaleString():'—'}</td>
       <td class="col-transmission">${car.transmission||'—'}</td>
-      <td class="col-price">${car.price?'$'+Number(car.price).toLocaleString():'—'}</td>
+      <td class="col-price">${car.price?'$'+Number(car.price).toLocaleString():'—'}${carDeal(car)?`<div style="font-size:11px;opacity:.6;text-decoration:line-through" title="Original price (shown as était / was)">$${carDeal(car).toLocaleString()}</div>`:''}</td>
       <td class="col-days">${d!=null?d+'d':'—'}</td>
       <td><span class="photo-count ${car.photos.length > 0 ? 'has-photos' : ''}">📸 ${car.photos.length}</span></td>
       <td>
         <button class="btn-edit-icon" onclick="event.stopPropagation();window.openEditCar(${car.id})" title="Edit vehicle details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
         <button class="btn-edit-icon" onclick="event.stopPropagation();window.downloadPhotos(${car.id})" title="Download photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
+        <button class="btn-edit-icon" onclick="event.stopPropagation();window.printWindowSheets([${car.id}])" title="Print window sheet (étiquette)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg></button>
         ${(!car.sold && !car.delivered) ? (myPostedState(car).posted ? `<span class="status-pill posted" onclick="event.stopPropagation();window.togglePosted(${car.id})" title="Click to move back to To Post (this is your own status, not shared with teammates)">Posted</span>` : `<span class="status-pill topost" onclick="event.stopPropagation();window.togglePosted(${car.id})" title="Click to mark as Posted (this is your own status, not shared with teammates)">To Post</span>`) : ''}
         ${(!car.sold && !car.delivered && car.needsRenew) ? `<span class="status-pill renew">Renew</span>` : ''}
         ${((car.sold || car.delivered) && car.soldBy && car.soldBy.initials) ? `<span class="soldby-badge" title="Marked sold by ${car.soldBy.name || car.soldBy.initials}">${car.soldBy.initials}</span>` : ''}
@@ -5042,7 +5046,7 @@ function renderPostingTab(car) {
         ${photoCount > 1 ? `<div class="fb-photo-count">📸 ${photoCount} photos</div>` : ''}
       </div>
       <div class="fb-preview-body">
-        <div class="fb-preview-price">${price}</div>
+        <div class="fb-preview-price">${price}${carDeal(car) ? ` <s style="opacity:.55;font-weight:500;font-size:.8em;margin-left:6px">$${carDeal(car).toLocaleString()}</s>` : ''}</div>
         <div class="fb-preview-name">${carName}</div>
         <div class="fb-preview-stock">Stock # ${car.stock || '—'} &nbsp;·&nbsp; VIN: ${car.vin || '—'}</div>
         <div class="fb-preview-specs">
@@ -5120,7 +5124,7 @@ window.generateDescription = function(carId) {
   // ── English (short & sweet) ────────────────────────────────────────────────
   let en = `✨ ${name} ✨\n`;
   if (quickEN) en += `🚙 ${quickEN}\n`;
-  if (price)   en += `💰 ${price} CAD\n`;
+  if (price)   en += carDeal(car) ? `💰 ${price} CAD (was $${carDeal(car).toLocaleString()}, price drop!)\n` : `💰 ${price} CAD\n`;
   en += `\n${isNew ? 'Brand new and ready for its first adventure!' : 'A great little ride, inspected and ready to go!'} 🚗💨\n`;
   en += `\n📍 Hull Hyundai — Gatineau, QC`;
   en += `\n🔑 Stock #${car.stock || 'N/A'} · VIN: ${car.vin || 'N/A'}`;
@@ -5132,7 +5136,7 @@ window.generateDescription = function(carId) {
 
   let fr = `✨ ${name} ✨\n`;
   if (quickFR) fr += `🚙 ${quickFR}\n`;
-  if (price)   fr += `💰 ${price} CAD\n`;
+  if (price)   fr += carDeal(car) ? `💰 ${price} CAD (était ${carDeal(car).toLocaleString('fr-CA')} $, prix réduit!)\n` : `💰 ${price} CAD\n`;
   fr += `\n${isNew ? 'Flambant neuf et prêt pour sa première aventure!' : 'Un beau véhicule, inspecté et prêt à rouler!'} 🚗💨\n`;
   fr += `\n📍 Hull Hyundai — Gatineau, QC`;
   fr += `\n🔑 Stock #${car.stock || 'N/A'} · NIV: ${car.vin || 'N/A'}`;
@@ -5285,7 +5289,7 @@ window.addEventListener('message', function(e) {
     const fields = {
       year: v.year, make: v.make, model: v.model, bodyStyle: v.bodyStyle,
       exteriorColor: v.exteriorColor, odometer: v.odometer, transmission: v.transmission,
-      doors: v.doors, price: v.price, d2cEditUrl: v.d2cEditUrl, vin: v.vin,
+      doors: v.doors, price: v.price, origPrice: v.origPrice, d2cEditUrl: v.d2cEditUrl, vin: v.vin,
       daysListed: v.daysListed, daysScannedAt: v.daysListed ? Date.now() : undefined,
       // condition/published come from which D2C tab (New/Pre-owned/Not published/Certified) Snake scanned —
       // only present when the extension could tell; otherwise left undefined so we don't clobber existing data.
@@ -5295,7 +5299,8 @@ window.addEventListener('message', function(e) {
     const car = findExistingCar(v.stockNumber, v.vin);
     if (car) {
       Object.keys(fields).forEach(k => {
-        if (k === 'published') { if (fields[k] !== undefined) car[k] = fields[k]; return; }
+        // published + origPrice: '' / false are real values (blank Orig. = sale ended) — only skip when not scanned
+        if (k === 'published' || k === 'origPrice') { if (fields[k] !== undefined) car[k] = fields[k]; return; }
         if (fields[k]) car[k] = fields[k];
       });
       // Keep the ORIGINAL first-scan date — re-scanning must not reset the day counter.
@@ -5353,6 +5358,7 @@ window.addEventListener('message', function(e) {
       trim: v.trim || existing.trim,
       vin: v.vin || existing.vin,
       price: v.price || existing.price,
+      origPrice: v.origPrice !== undefined ? v.origPrice : (existing.origPrice || ''),
       odometer: v.odometer || existing.odometer,
       transmission: v.transmission || existing.transmission,
       drivetrain: v.drivetrain || existing.drivetrain,
@@ -5393,6 +5399,7 @@ window.addEventListener('message', function(e) {
     trim: v.trim || '',
     vin: v.vin || '',
     price: v.price || '',
+    origPrice: v.origPrice || '',
     odometer: v.odometer || '',
     transmission: v.transmission || '',
     drivetrain: v.drivetrain || '',
@@ -7348,7 +7355,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.66.0';
+const CURRENT_VERSION = '3.67.0';
 
 async function autoCheckVersion(silent = true) {
   try {
@@ -8326,6 +8333,155 @@ window.addEventListener('beforeinstallprompt', e => {
   document.body.prepend(b);
   window._ib = b;
 });
+
+// ── Window sheet ("étiquette") — printable Quebec used-car label, one Letter page per car ──────────────
+// Layout follows the dealer's paper label: dealer header, spec grid, equipment, PRIX DE VENTE with the
+// original price struck through (price drop), prior use, LPC warranty class A/B/C/D, repairs, signature.
+// A toolbar (hidden when printing) lets the salesman set dealer lines + contact once (saved) and pick the
+// warranty class per car before printing.
+(function () {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = n => Number(n).toLocaleString('en-CA', { maximumFractionDigits: 0 });
+  const FR = {
+    automatic: 'Automatique', manual: 'Manuelle', cvt: 'Automatique (CVT)',
+    'all-wheel drive': 'Traction intégrale', awd: 'Traction intégrale', '4x4': '4x4', 'four-wheel drive': '4x4', '4wd': '4x4',
+    'front-wheel drive': 'Traction avant', fwd: 'Traction avant', 'rear-wheel drive': 'Propulsion', rwd: 'Propulsion',
+    gasoline: 'Essence', gas: 'Essence', petrol: 'Essence', diesel: 'Diesel', electric: 'Électrique', hybrid: 'Hybride', 'plug-in hybrid': 'Hybride rechargeable',
+    white: 'Blanc', black: 'Noir', grey: 'Gris', gray: 'Gris', silver: 'Argent', blue: 'Bleu', red: 'Rouge', green: 'Vert',
+    brown: 'Brun', beige: 'Beige', yellow: 'Jaune', orange: 'Orange', gold: 'Or', purple: 'Violet', burgundy: 'Bourgogne',
+  };
+  const fr = v => { const k = String(v || '').trim(); if (!k) return ''; const t = FR[k.toLowerCase()]; if (t) return t; if (/^auto/i.test(k)) return 'Automatique'; if (/manu|standard/i.test(k)) return 'Manuelle'; return k; };
+
+  // Loi sur la protection du consommateur (art. 159-160): class from age (model year) + km — a suggestion, editable.
+  function warrantyClass(car) {
+    const age = new Date().getFullYear() - (+car.year || 0), km = +String(car.odometer || '').replace(/[^0-9]/g, '') || 0;
+    if (!car.year) return '';
+    if (age <= 2 && km <= 40000) return 'A';
+    if (age <= 3 && km <= 60000) return 'B';
+    if (age <= 5 && km <= 80000) return 'C';
+    return 'D';
+  }
+
+  const DEALER_KEY = 'pm_sheetDealer';
+  const defaults = { l1: (window.hubMembership && hubMembership.org_name) || 'Hull Hyundai', l2: '1135, boul. St-Joseph, Gatineau', l3: 'Outaouais Québec, J8Z 1W8', l4: '819-770-7768', contact: '' };
+  const dealerInfo = () => { try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(DEALER_KEY) || '{}')); } catch (e) { return defaults; } };
+
+  function sheet(car, i) {
+    const deal = carDeal(car);
+    const feats = (car.features || []).map(f => typeof f === 'string' ? f : (f && (f.fr || f.name || f.en)) || '').filter(Boolean).slice(0, 40);
+    const half = Math.ceil(feats.length / 2);
+    const cls = warrantyClass(car);
+    const box = (k, a, b) => `<label class="w"><b>${k}</b><input type="checkbox" class="wc" data-i="${i}" value="${k}" ${cls === k ? 'checked' : ''}><span>${a}<br>${b}</span></label>`;
+    // two labels on a black bar, their two values underneath (like the paper label)
+    const row = (l1, v1, l2, v2) => `<div class="k">${l1}</div><div class="k">${l2}</div><div class="v">${esc(v1) || '&nbsp;'}</div><div class="v">${esc(v2) || '&nbsp;'}</div>`;
+    const qr = car.dealerUrl ? `<img class="qr" alt="" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=0&data=${encodeURIComponent(car.dealerUrl)}">` : '';
+    return `<section class="page">
+  <div class="top">
+    <div class="dealer">
+      <div class="make">${esc(String(car.make || '').toUpperCase())}</div>
+      <div class="dl" data-f="l1"></div><div class="dl" data-f="l2"></div><div class="dl" data-f="l3"></div><div class="dl" data-f="l4"></div>
+    </div>
+    <div class="grid">
+      ${row('Année', car.year, 'Marque Modèle', [car.make, car.model].filter(Boolean).join(' '))}
+      ${row('Version', car.trimFr || car.trim, 'Odomètre', car.odometer ? money(car.odometer) + ' KM' : '')}
+      ${row('Transmission', fr(car.transmission), 'Traction', fr(car.drivetrain))}
+      ${row('Moteur', [car.cylinders ? car.cylinders + ' cylindres' : '', car.engine].filter(Boolean).join(', '), 'Carburant', fr(car.fuelType))}
+      ${row('Couleur intérieure', fr(car.interiorColor), 'Couleur extérieure', fr(car.exteriorColor))}
+      ${row('No. de série', String(car.vin || '').toUpperCase(), "No. d'inventaire", String(car.stock || '').toUpperCase())}
+    </div>
+  </div>
+  <div class="bar">Équipements et accessoires</div>
+  <div class="feats"><ul>${feats.slice(0, half).map(f => `<li>${esc(f)}</li>`).join('')}</ul><ul>${feats.slice(half).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
+  <div class="mid">
+    <div class="pricebox"><div class="bar">Prix de vente</div>
+      <div class="price">${car.price ? `<span class="now"><sup>$</sup>${money(car.price)}</span>` : '<span class="now">&nbsp;</span>'}${deal ? `<span class="was"><sup>$</sup><s>${money(deal)}</s></span>` : ''}</div>
+      <div class="tax">** Taxes en sus</div></div>
+    <div class="prior"><div class="bar">Propriétaire et utilisation antérieurs</div>
+      <div class="pr"><div>Le commerce ou organisme public suivant a été propriétaire ou a loué à long terme cette automobile</div><div>Cette automobile a été utilisée auparavant comme :</div></div>
+      <div class="small">Le commerçant fournira sur demande le nom et le numéro de téléphone du dernier propriétaire</div></div>
+  </div>
+  <div class="bar">Garantie</div>
+  <p class="t">Selon les articles 159 et 160 de la Loi sur la protection du consommateur, (1978, c. 9) cette automobile fait partie de la catégorie ci-dessous et comporte une garantie de bon fonctionnement pour le terme ou le kilométrage ci-après indiqué, selon le premier terme atteint :</p>
+  <div class="wr">${box('A', '6 mois ou', '10 000 km')}${box('B', '3 mois ou', '5 000 km')}${box('C', '1 mois ou', '1 700 km')}${box('D', 'Garantie légale', 'uniquement')}</div>
+  <p class="t">Sous réserve de l'admissibilité au transfert et des conditions et des exceptions énoncées au contrat de garantie, cette automobile comporte une :</p>
+  <div class="bar">Réparations effectuées et certificat de vérification mécanique</div>
+  <p class="t">Les réparations suivantes ont été effectuées sur cette automobile depuis que le commerçant l'a en sa possession</p>
+  <div class="lines"></div>
+  <p class="t">S'il y a lieu, le commerçant remettra un certificat de vérification mécanique en vertu du code de sécurité routière. Cette évaluation est valable jusqu'à la livraison de cette automobile.</p>
+  <div class="foot">
+    <div><div class="ack">Je reconnais avoir reçu une copie de l'étiquette</div>
+      <div class="sig">Date : <span></span> Signature : <span></span></div>
+      <div class="contact">Personne contact : <b data-f="contact"></b></div></div>
+    ${qr}
+  </div>
+  <div class="bar last"><span>Véhicule d'occasion</span><span>No. d'inventaire : ${esc(String(car.stock || '').toUpperCase())}</span></div>
+</section>`;
+  }
+
+  const CSS = `
+@page{size:Letter;margin:10mm}
+*{box-sizing:border-box}body{margin:0;font:11px/1.3 Arial,Helvetica,sans-serif;color:#000;background:#e9ebf0}
+.tb{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#0B1430;color:#fff;font:13px Segoe UI,Arial}
+.tb input{padding:6px 8px;border-radius:6px;border:1px solid #3a4a7a;background:#14204a;color:#fff;width:190px}
+.tb button{padding:8px 14px;border:0;border-radius:8px;background:#FFC21A;color:#0B1430;font-weight:700;cursor:pointer}
+.tb small{opacity:.7}
+.page{width:8.5in;min-height:11in;margin:14px auto;padding:.45in .45in .35in;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:6px;page-break-after:always;break-after:page}
+.top{display:grid;grid-template-columns:42% 58%;gap:14px;align-items:start}
+.dealer{text-align:center;padding-top:6px}.make{font:900 30px/1 Arial Black,Arial;letter-spacing:.06em;margin-bottom:10px}
+.dl{font-weight:700;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:4px}
+.grid .k{background:#000;color:#fff;font-weight:700;text-align:center;padding:2px 4px;font-size:12.5px}
+.grid .v{text-align:center;font-weight:700;font-size:13px;padding:1px 4px 3px;min-height:18px}
+.grid .k:nth-of-type(4n+3),.grid .k:nth-of-type(4n+1){}
+.bar{background:#000;color:#fff;font-weight:700;text-align:center;padding:3px 6px;font-size:13px}
+.bar.last{display:flex;justify-content:space-between;margin-top:auto}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11px;min-height:120px}.feats ul{margin:2px 0;padding-left:16px}
+.mid{display:grid;grid-template-columns:45% 55%;gap:10px}
+.price{display:flex;align-items:flex-end;gap:18px;padding:6px 8px 0}.now{font:900 46px/1 Arial Black,Arial}.now sup,.was sup{font-size:.45em;vertical-align:top}
+.was{font:900 26px/1 Arial;color:#333}.tax{font-size:10px;font-style:italic;padding-left:10px}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;min-height:58px;border-bottom:1px solid #000;padding:4px 0}
+.pr div+div{border-left:1px solid #000;padding-left:6px}.small{font-size:9.5px;padding-top:2px}
+.t{margin:2px 0;font-size:11px}
+.wr{display:flex;gap:22px;align-items:center;padding:2px 4px}.w{display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer}.w b{font-size:18px}
+.w input{width:22px;height:18px;margin:0;accent-color:#000}
+.lines{height:46px;border-bottom:1px solid #999;background:repeating-linear-gradient(#fff 0 22px,#bbb 22px 23px)}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:6px}
+.ack{font-weight:700;font-size:15px;margin-bottom:22px}.sig{font-size:13px}.sig span{display:inline-block;width:160px;border-bottom:1px solid #000;margin:0 14px 0 4px}
+.contact{font-weight:700;font-size:14px;margin-top:12px}.qr{width:92px;height:92px}
+@media print{body{background:#fff}.tb{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:calc(11in - 20mm);padding:0}}`;
+
+  window.printWindowSheets = function (ids) {
+    const list = (ids || []).map(id => cars.find(c => c.id === id)).filter(Boolean);
+    if (!list.length) { showToast('No vehicles to print'); return; }
+    if (list.length > 25 && !confirm(`Print window sheets for ${list.length} vehicles?`)) return;
+    const w = window.open('', '_blank');
+    if (!w) { showToast('⚠ Allow pop-ups to print the window sheet'); return; }
+    const d = dealerInfo();
+    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Étiquettes — ${list.length} véhicule${list.length > 1 ? 's' : ''}</title><style>${CSS}</style></head><body>
+<div class="tb"><b>🖨 Étiquettes</b>
+  <input data-k="l1" placeholder="Concession" value="${esc(d.l1)}"><input data-k="l2" placeholder="Adresse" value="${esc(d.l2)}">
+  <input data-k="l3" placeholder="Ville, province, code postal" value="${esc(d.l3)}"><input data-k="l4" placeholder="Téléphone" value="${esc(d.l4)}">
+  <input data-k="contact" placeholder="Personne contact" value="${esc(d.contact)}">
+  <button onclick="print()">Imprimer</button>
+  <small>Garantie A/B/C/D suggérée selon l'année et le km — vérifiez et cochez la bonne case avant d'imprimer.</small></div>
+${list.map(sheet).join('')}
+<script>
+const KEY=${JSON.stringify(DEALER_KEY)};
+function paint(){const v={};document.querySelectorAll('.tb input').forEach(i=>v[i.dataset.k]=i.value);document.querySelectorAll('[data-f]').forEach(e=>e.textContent=v[e.dataset.f]||'');try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+document.querySelectorAll('.tb input').forEach(i=>i.addEventListener('input',paint));paint();
+document.querySelectorAll('.wc').forEach(c=>c.addEventListener('change',()=>{if(c.checked)document.querySelectorAll('.wc[data-i="'+c.dataset.i+'"]').forEach(o=>{if(o!==c)o.checked=false})}));
+<\/script></body></html>`);
+    w.document.close();
+  };
+  // Toolbar: every car currently shown in the inventory list (respects tab, filters and search)
+  window.printShownSheets = function () {
+    const ids = [...document.querySelectorAll('#carList > tr')]
+      .filter(el => el.offsetParent !== null)
+      .map(el => { const m = (el.innerHTML.match(/openEditCar\((\d+)\)/) || [])[1]; return m ? +m : null; })
+      .filter((v, i, a) => v && a.indexOf(v) === i);
+    window.printWindowSheets(ids);
+  };
+})();
 
 window.installApp = function() {
   if(deferredPrompt) {

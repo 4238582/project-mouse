@@ -1,5 +1,5 @@
 {
-  "version": "3.66.0",
+  "version": "3.67.0",
   "releaseDate": "2026-12-09",
-  "changelog": "Chrome extension 1.4.0: Facebook Marketplace now gets the ORIGINAL lot photos, without D2C's AI showroom background, automatically and in the same order. You can switch back to the dealer website photos in the extension menu (Photos posted on Facebook). Also: the autofill is faster (about 11 seconds for a full car with photos)."
+  "changelog": "Price drops + window sheets. Swiftly now keeps the dealer's ORIGINAL price next to the selling price (read from the D2C Orig. column and the dealer website's struck-through 'était' price). When the price is lower, the inventory, the car card and the Marketplace description show it as a deal (était 9 999 $ → 8 888 $). NEW: print window sheets (étiquettes) for the cars on the lot: the printer button on each car, or the toolbar printer to print every car shown. Chrome extension 1.4.1."
 }
