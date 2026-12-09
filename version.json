@@ -1,5 +1,5 @@
 {
-  "version": "3.67.1",
+  "version": "3.68.0",
   "releaseDate": "2026-12-09",
-  "changelog": "Window sheets now look like the dealership's paper étiquette: dealer brand logo + address on top, the car's brand logo and name (e.g. HONDA) underneath, equipment beside the specs, square X warranty boxes, and the black bars now print in black (they were dropping out on paper)."
+  "changelog": "NEW Garbage Bin. Delivered cars move to the Bin 2 weeks after delivery, and 🗑️ Delete now sends a car to the Bin instead of erasing it. You can restore any car from the Bin for 2 months. Photos are deleted from the cloud 1 month after delivery (or 1 month after a delete) to keep storage small. After 2 months in the Bin a car is gone for good (the sale details stay logged for a year). Window sheets also match the paper étiquette now."
 }
