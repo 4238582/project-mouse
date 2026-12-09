@@ -1,6 +1,6 @@
 # Swiftly Auto — Sections, plans and the owner "View as client"
 
-_Last updated: 2026-12-09 (app v3.70.0, extension 1.4.2)_
+_Last updated: 2026-12-09 (app v3.71.0, extension 1.4.2)_
 
 ## 1. The three sections
 
@@ -61,6 +61,16 @@ Notes:
 - The preview choice is remembered on that computer (`localStorage pm_viewAs`) until you switch back.
 - The owner is recognised by a SHA-256 fingerprint of the sign-in email (`OWNER_EMAIL_SHA256`). The email address itself is never written in the public app code. To add another owner, add the SHA-256 of their lower-case email to that list.
 - Other users can't use it. The menu doesn't appear for them, and a stored preview value is ignored for them.
+
+## 3b. Owner-only Admin section (Accounts Hub)
+
+When the owner is signed in, the left menu shows an **Admin** section above Settings with **Accounts Hub ↗**.
+It opens https://snake-accounts-hub.web.app in a new tab. Google sign-in is refused inside an embedded frame, which is why it can't open inside the app.
+
+- **Who sees the link:** only the owner. It uses the same email fingerprint check as "View as client". Other users never see it.
+- **Real protection is server-side:** even with the address, the Hub only lets in accounts listed in its `admins` table (Supabase RLS). Today that is only the owner's account.
+
+Code: `renderSidebar()` in `project-mouse/index.html` (the `admin` block).
 
 ## 4. Garbage Bin (Inventory)
 

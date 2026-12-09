@@ -1,5 +1,5 @@
 {
-  "version": "3.70.0",
+  "version": "3.71.0",
   "releaseDate": "2026-12-09",
-  "changelog": "Owner preview: the app owner can now 'View as client' (account menu → 👁 Voir comme un client) to see exactly what a dealership sees with Inventory only, Inventory + CRM, etc. An amber tab at the top reminds you you're previewing; one click goes back to the full view. Also: the app is split into Inventory / CRM / Trade-In sections sold separately, and the Garbage Bin."
+  "changelog": "Owner-only Admin section in the menu with a shortcut to the Accounts Hub (licenses for every dealership). Only the owner's account sees it, and the Hub itself only lets the owner in."
 }
