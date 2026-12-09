@@ -1,5 +1,5 @@
 {
-  "version": "3.69.0",
+  "version": "3.70.0",
   "releaseDate": "2026-12-09",
-  "changelog": "The app is now split into three sections, each with its own heading in the menu: Inventory (inventory, auto-poster, Cars to Buy), CRM (Lead Web, Customers, Mass Texting, Calendar, Emails, Inbox, Analytics) and Trade-In. Each section is sold on its own: a dealership only sees the sections it purchased. Also: Garbage Bin for delivered/deleted cars."
+  "changelog": "Owner preview: the app owner can now 'View as client' (account menu → 👁 Voir comme un client) to see exactly what a dealership sees with Inventory only, Inventory + CRM, etc. An amber tab at the top reminds you you're previewing; one click goes back to the full view. Also: the app is split into Inventory / CRM / Trade-In sections sold separately, and the Garbage Bin."
 }

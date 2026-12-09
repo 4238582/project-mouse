@@ -2383,12 +2383,33 @@ const MODULES = {
   crm:       { label: 'CRM',       feats: ['crm'] },
   tradein:   { label: 'Trade-In',  feats: ['tradein'] },
 };
+// ── Owner "View as client" ───────────────────────────────────────────────────
+// The app owner can preview exactly what a client with a given set of sections sees
+// (account menu → "Voir comme un client"). Only changes what THIS browser shows; the
+// real license in the Accounts Hub is untouched. The owner is recognised by a SHA-256
+// fingerprint of the sign-in email so the address itself isn't published in this public file.
+const OWNER_EMAIL_SHA256 = ['0a8cc4a26e9c60a3474908c216cab9a27c72a13c502cda1b52b90cd8769520dc'];
+const VIEW_AS_KEY = 'pm_viewAs';
+let isOwner = false;
+async function checkOwner(email) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email || '').trim().toLowerCase()));
+    const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    isOwner = OWNER_EMAIL_SHA256.includes(hex);
+  } catch (e) { isOwner = false; }
+  return isOwner;
+}
+function viewAsPlan() { return isOwner ? (localStorage.getItem(VIEW_AS_KEY) || '') : ''; }
+function effPlan() { return viewAsPlan() || hubPlan; }
+
 function planModules() {
+  const hubPlan = effPlan();
   if (!hubPlan) return null;
   const mods = hubPlan.split(/[+,\s]+/).filter(m => MODULES[m]);
   return mods.length ? mods : null;
 }
 function planLabel() {
+  const hubPlan = effPlan();
   if (!hubPlan) return '';
   const mods = planModules();
   return mods ? mods.map(m => MODULES[m].label).join(' + ') : (PLAN_LABELS[hubPlan] || hubPlan);
@@ -2401,6 +2422,7 @@ const PAGE_FEATURE = {
   emails: 'crm', inbox: 'crm', analytics: 'crm',
 };
 function planFeatures() {
+  const hubPlan = effPlan();
   if (!hubPlan) return null;                  // unknown plan → unrestricted
   if (PLAN_FEATURES[hubPlan]) return PLAN_FEATURES[hubPlan];
   const mods = planModules();
@@ -2500,6 +2522,8 @@ onAuthStateChanged(auth, async (user) => {
     currentUser = null;
     hubMembership = null;
     hubPlan = null;
+    isOwner = false;
+    try { renderViewAsBanner(); } catch (e) {}
     hubAccessOk = false;
     postLicenseToExtension();
     stopCloudSync();
@@ -2522,6 +2546,8 @@ onAuthStateChanged(auth, async (user) => {
 
   hideAuthGate();
   currentUser = user;
+  await checkOwner(user.email);
+  renderViewAsBanner();
   // Plan is known now (set by checkHubAccess) — rebuild the nav so locked bundles disappear,
   // and bounce off the current page if this plan doesn't include it.
   renderSidebar();
@@ -6177,6 +6203,38 @@ function acctInitials() {
   const n = (currentUser && (currentUser.displayName || currentUser.email)) || 'Jean-Philippe Bedard';
   return n.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('');
 }
+const VIEW_AS_OPTIONS = [
+  ['', 'Ma vue complète (propriétaire)'],
+  ['inventory', 'Inventory seulement'],
+  ['inventory+crm', 'Inventory + CRM'],
+  ['inventory+tradein', 'Inventory + Trade-In'],
+  ['inventory+tradein+crm', 'Les 3 sections'],
+  ['crm', 'CRM seulement'],
+  ['tradein', 'Trade-In seulement'],
+];
+window.setViewAs = function(v) {
+  if (!isOwner) return;
+  if (v) localStorage.setItem(VIEW_AS_KEY, v); else localStorage.removeItem(VIEW_AS_KEY);
+  renderSidebar();
+  if (!pageAllowed(currentPageId())) window.switchTab(defaultPageForPlan());
+  renderViewAsBanner();
+  const m = document.getElementById('acctMenu'); if (m) m.style.display = 'none';
+  showToast(v ? `👁 Aperçu client : ${planLabel()}` : '👁 Retour à votre vue complète');
+};
+// Thin amber bar across the top while previewing, so the owner never forgets he's in a client view.
+function renderViewAsBanner() {
+  let b = document.getElementById('viewAsBanner');
+  const v = viewAsPlan();
+  if (!v) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'viewAsBanner';
+    b.style.cssText = 'position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;background:#f59e0b;color:#111;font:600 12px/1 system-ui,sans-serif;padding:6px 12px;border-radius:0 0 10px 10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25);';
+    document.body.appendChild(b);
+  }
+  b.innerHTML = `👁 Aperçu client : ${planLabel()} <button onclick="window.setViewAs('')" style="border:0;background:#111;color:#fff;border-radius:6px;padding:4px 8px;font:600 11px system-ui;cursor:pointer;">Vue complète</button>`;
+}
+
 function renderAcctAvatar() {
   const av = document.getElementById('acctAvatar'); if (!av) return;
   av.firstChild.textContent = acctInitials();
@@ -6197,7 +6255,10 @@ window.toggleAcctMenu = function() {
     `<button class="acct-item check" onclick="window.tqSetRole('${key}')"><span><div>${lbl}</div><div style="font-size:11px;color:var(--muted);">${desc}</div></span>${tqRole === key ? '✓' : ''}</button>`;
   m.innerHTML = `
     <div class="acct-head"><div class="nm">${name}</div><div class="rl">${roleBadge} · ${hubMembership ? hubMembership.org_name : 'Hull Hyundai'}</div>
-      ${hubPlan ? `<div class="rl" style="margin-top:4px;">Forfait <b style="color:#16a34a;">${planLabel()}</b></div>` : ''}</div>
+      ${effPlan() ? `<div class="rl" style="margin-top:4px;">Forfait <b style="color:#16a34a;">${planLabel()}</b>${viewAsPlan() ? ' <span style="color:#f59e0b;">(aperçu)</span>' : ''}</div>` : ''}</div>
+    ${isOwner ? `<div class="acct-lbl">👁 Voir comme un client</div>
+      ${VIEW_AS_OPTIONS.map(([v, lbl]) => `<button class="acct-item check" onclick="window.setViewAs('${v}')"><span>${lbl}</span>${viewAsPlan() === v ? '✓' : ''}</button>`).join('')}
+      <div class="acct-sep"></div>` : ''}
     <div class="acct-lbl">Rôle du compte</div>
     ${hubMembership
       ? `<div style="padding:6px 12px 10px;font-size:12px;color:var(--muted);">🔒 Rôle assigné par l'administrateur de ${hubMembership.org_name}.</div>`
@@ -7489,7 +7550,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.69.0';
+const CURRENT_VERSION = '3.70.0';
 
 async function autoCheckVersion(silent = true) {
   try {
