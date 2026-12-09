@@ -1,5 +1,5 @@
 {
-  "version": "3.65.2",
+  "version": "3.66.0",
   "releaseDate": "2026-12-09",
-  "changelog": "Chrome extension 1.3.9: the Facebook Marketplace autofill is faster. Instead of pausing a fixed time after every field, it now waits only until Facebook is ready, so a full car with photos fills in about 11 seconds. The panel shows how long it took."
+  "changelog": "Chrome extension 1.4.0: Facebook Marketplace now gets the ORIGINAL lot photos, without D2C's AI showroom background, automatically and in the same order. You can switch back to the dealer website photos in the extension menu (Photos posted on Facebook). Also: the autofill is faster (about 11 seconds for a full car with photos)."
 }
