@@ -73,6 +73,11 @@ Never published: `cost`, `notes`, buyer fields, `posted`, `soldBy`.
   dropdowns are kept (shown as an extra option). Tested: new car round-trip, legacy car round-trip, mobile 375px.
   Next: Phase 2 (public feed).
 - 2026-12-08: **Editor redesign (CRM v3.65.0).** Two-column layout with a sticky live listing preview + "Listing quality" checklist (12 checks, click to jump to the missing box), section tabs with scroll-spy, VIN hero box, pill selectors (hidden <select> keeps the value), toggle switches, $/km affixes, options as chips with FR/EN search, drag & drop photo upload + drag-to-reorder (cover tile is 2x), CarFax section with a CARFAX badge that opens the report link (or carfax.ca). Adding photos to a brand-new car saves it first. Light/dark + 375px checked.
+- 2026-12-09 (day): **Original lot photos + faster fill (ext 1.4.0, CRM v3.66.0).** Marketplace now gets D2C's
+  untouched `_original.jpg` lot photos instead of the AI showroom versions (public files, no D2C login; website
+  photo n ↔ `<dealer>-<vehicle>-<n>_original.jpg`), with a popup switch "Photos posted on Facebook: Original lot
+  photos | Dealer website (AI)". Autofill waits for Facebook instead of fixed pauses: full car + 17 photos ≈ 11s.
+  Web Store item ID `fhbnnpckhlphmbbflkpedmgebepcmedd` (draft; Google sign-in redirect already allowed).
 - 2026-12-09: **Dealer website → Marketplace now posts the PHOTOS too (ext 1.3.8, CRM v3.65.1).** Clicking Post on a
   dealer-site car (any D2C dealer site) reads up to 20 gallery photos; on Facebook the autofill downloads them in the
   background from the start (service worker, 4 at a time) and drops them into FB's photo box automatically after the
