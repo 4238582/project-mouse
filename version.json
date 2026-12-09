@@ -1,5 +1,5 @@
 {
-  "version": "3.65.0",
-  "releaseDate": "2026-12-08",
-  "changelog": "New look for Add Car / Edit: a live preview of the listing on the right (photo, price, km, CarFax) that updates as you type, plus a Listing quality score that shows what is still missing. Tap-to-pick buttons for condition, category, transmission and drivetrain, on/off switches, $ and km inside the boxes, options as tap-chips with a search, drag-and-drop photos (drag to reorder, big cover photo), and a CarFax section: click the CarFax badge to open the report."
+  "version": "3.65.1",
+  "releaseDate": "2026-12-09",
+  "changelog": "Chrome extension 1.3.8: when you post a car from the dealer website, all the photos now go onto Facebook Marketplace by themselves. New autofill panel on Facebook: a card with the car (photo, price, km) and a progress bar that ticks every field green, then says Ready to publish. You can also sign in to the extension with Google now."
 }
