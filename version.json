@@ -1,5 +1,5 @@
 {
-  "version": "3.67.0",
+  "version": "3.67.1",
   "releaseDate": "2026-12-09",
-  "changelog": "Price drops + window sheets. Swiftly now keeps the dealer's ORIGINAL price next to the selling price (read from the D2C Orig. column and the dealer website's struck-through 'était' price). When the price is lower, the inventory, the car card and the Marketplace description show it as a deal (était 9 999 $ → 8 888 $). NEW: print window sheets (étiquettes) for the cars on the lot: the printer button on each car, or the toolbar printer to print every car shown. Chrome extension 1.4.1."
+  "changelog": "Window sheets now look like the dealership's paper étiquette: dealer brand logo + address on top, the car's brand logo and name (e.g. HONDA) underneath, equipment beside the specs, square X warranty boxes, and the black bars now print in black (they were dropping out on paper)."
 }

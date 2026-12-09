@@ -7355,7 +7355,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.67.0';
+const CURRENT_VERSION = '3.67.1';
 
 async function autoCheckVersion(silent = true) {
   try {
@@ -8366,34 +8366,43 @@ window.addEventListener('beforeinstallprompt', e => {
   const defaults = { l1: (window.hubMembership && hubMembership.org_name) || 'Hull Hyundai', l2: '1135, boul. St-Joseph, Gatineau', l3: 'Outaouais Québec, J8Z 1W8', l4: '819-770-7768', contact: '' };
   const dealerInfo = () => { try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(DEALER_KEY) || '{}')); } catch (e) { return defaults; } };
 
+  // Brand emblems (black, transparent) from Simple Icons — hidden if a brand has none; the name is always printed.
+  const SLUG = { 'mercedes-benz': 'mercedes', 'land rover': 'landrover', 'alfa romeo': 'alfaromeo', chevy: 'chevrolet', vw: 'volkswagen' };
+  const logoUrl = name => { const k = String(name || '').trim().toLowerCase(); if (!k) return ''; return 'https://cdn.simpleicons.org/' + encodeURIComponent((SLUG[k] || k).replace(/[^a-z0-9]/g, '')) + '/000'; };
+  const BRANDS = ['hyundai','honda','toyota','kia','ford','chevrolet','mazda','nissan','subaru','volkswagen','bmw','audi','mitsubishi','jeep','ram','acura','infiniti','cadillac','chrysler','volvo','tesla','porsche','mini','fiat','genesis','lexus','gmc','buick','dodge','lincoln'];
+
   function sheet(car, i) {
     const deal = carDeal(car);
-    const feats = (car.features || []).map(f => typeof f === 'string' ? f : (f && (f.fr || f.name || f.en)) || '').filter(Boolean).slice(0, 40);
+    const feats = (car.features || []).map(f => typeof f === 'string' ? f : (f && (f.fr || f.name || f.en)) || '').filter(Boolean).slice(0, 44);
     const half = Math.ceil(feats.length / 2);
     const cls = warrantyClass(car);
+    const make = String(car.make || '').trim();
     const box = (k, a, b) => `<label class="w"><b>${k}</b><input type="checkbox" class="wc" data-i="${i}" value="${k}" ${cls === k ? 'checked' : ''}><span>${a}<br>${b}</span></label>`;
     // two labels on a black bar, their two values underneath (like the paper label)
     const row = (l1, v1, l2, v2) => `<div class="k">${l1}</div><div class="k">${l2}</div><div class="v">${esc(v1) || '&nbsp;'}</div><div class="v">${esc(v2) || '&nbsp;'}</div>`;
-    const qr = car.dealerUrl ? `<img class="qr" alt="" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=0&data=${encodeURIComponent(car.dealerUrl)}">` : '';
+    const qr = car.dealerUrl ? `<img class="qr" alt="" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=${encodeURIComponent(car.dealerUrl)}">` : '';
     return `<section class="page">
   <div class="top">
     <div class="dealer">
-      <div class="make">${esc(String(car.make || '').toUpperCase())}</div>
+      <div class="dbrand"><img class="dlogo" alt="" onerror="this.style.display='none'"><span class="dname"></span></div>
       <div class="dl" data-f="l1"></div><div class="dl" data-f="l2"></div><div class="dl" data-f="l3"></div><div class="dl" data-f="l4"></div>
+      <div class="mk">${make ? `<img class="mlogo" alt="" src="${logoUrl(make)}" onerror="this.style.display='none'">` : ''}<div class="mname">${esc(make.toUpperCase())}</div></div>
     </div>
-    <div class="grid">
-      ${row('Année', car.year, 'Marque Modèle', [car.make, car.model].filter(Boolean).join(' '))}
-      ${row('Version', car.trimFr || car.trim, 'Odomètre', car.odometer ? money(car.odometer) + ' KM' : '')}
-      ${row('Transmission', fr(car.transmission), 'Traction', fr(car.drivetrain))}
-      ${row('Moteur', [car.cylinders ? car.cylinders + ' cylindres' : '', car.engine].filter(Boolean).join(', '), 'Carburant', fr(car.fuelType))}
-      ${row('Couleur intérieure', fr(car.interiorColor), 'Couleur extérieure', fr(car.exteriorColor))}
-      ${row('No. de série', String(car.vin || '').toUpperCase(), "No. d'inventaire", String(car.stock || '').toUpperCase())}
+    <div class="right">
+      <div class="grid">
+        ${row('Année', car.year, 'Marque Modèle', [car.make, car.model].filter(Boolean).join(' '))}
+        ${row('Version Fr', car.trimFr || car.trim, 'Odomètre', car.odometer ? String(car.odometer).replace(/[^0-9]/g, '') + ' KM' : '')}
+        ${row('Transmission', fr(car.transmission), 'Traction', fr(car.drivetrain))}
+        ${row('Moteur', [car.cylinders ? car.cylinders + ' Cylindres' : '', car.engine].filter(Boolean).join(', '), 'Carburant', fr(car.fuelType))}
+        ${row('Couleur intérieure', fr(car.interiorColor), 'Couleur extérieure', fr(car.exteriorColor))}
+        ${row('No. de série', String(car.vin || '').toUpperCase(), "No. d'inventaire", String(car.stock || '').toUpperCase())}
+      </div>
+      <div class="bar">Équipements et Accessoires</div>
+      <div class="feats"><ul>${feats.slice(0, half).map(f => `<li>${esc(f)}</li>`).join('')}</ul><ul>${feats.slice(half).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
     </div>
   </div>
-  <div class="bar">Équipements et accessoires</div>
-  <div class="feats"><ul>${feats.slice(0, half).map(f => `<li>${esc(f)}</li>`).join('')}</ul><ul>${feats.slice(half).map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
   <div class="mid">
-    <div class="pricebox"><div class="bar">Prix de vente</div>
+    <div class="pricebox"><div class="bar">PRIX DE VENTE</div>
       <div class="price">${car.price ? `<span class="now"><sup>$</sup>${money(car.price)}</span>` : '<span class="now">&nbsp;</span>'}${deal ? `<span class="was"><sup>$</sup><s>${money(deal)}</s></span>` : ''}</div>
       <div class="tax">** Taxes en sus</div></div>
     <div class="prior"><div class="bar">Propriétaire et utilisation antérieurs</div>
@@ -8401,54 +8410,62 @@ window.addEventListener('beforeinstallprompt', e => {
       <div class="small">Le commerçant fournira sur demande le nom et le numéro de téléphone du dernier propriétaire</div></div>
   </div>
   <div class="bar">Garantie</div>
-  <p class="t">Selon les articles 159 et 160 de la Loi sur la protection du consommateur, (1978, c. 9) cette automobile fait partie de la catégorie ci-dessous et comporte une garantie de bon fonctionnement pour le terme ou le kilométrage ci-après indiqué, selon le premier terme atteint :</p>
+  <p class="t">Selon les articles 159 et 160 de la Loi sur la protection du consommateur, (1978,c9) cette automobile fait partie de la catégorie ci-dessous et comporte une garantie de bon fonctionnement pour le terme ou le kilométrage ci-après indiqué, selon le premier terme atteint :</p>
   <div class="wr">${box('A', '6 mois ou', '10 000 km')}${box('B', '3 mois ou', '5 000 km')}${box('C', '1 mois ou', '1 700 km')}${box('D', 'Garantie légale', 'uniquement')}</div>
   <p class="t">Sous réserve de l'admissibilité au transfert et des conditions et des exceptions énoncées au contrat de garantie, cette automobile comporte une :</p>
   <div class="bar">Réparations effectuées et certificat de vérification mécanique</div>
   <p class="t">Les réparations suivantes ont été effectuées sur cette automobile depuis que le commerçant l'a en sa possession</p>
   <div class="lines"></div>
-  <p class="t">S'il y a lieu, le commerçant remettra un certificat de vérification mécanique en vertu du code de sécurité routière. Cette évaluation est valable jusqu'à la livraison de cette automobile.</p>
+  <p class="t">S'il y a lieu, le commerçant remettra un certificat de vérification mécanique en vertu du code de sécurité routière<br>Cette évaluation est valable jusqu'à la livraison de cette automobile</p>
   <div class="foot">
     <div><div class="ack">Je reconnais avoir reçu une copie de l'étiquette</div>
-      <div class="sig">Date : <span></span> Signature : <span></span></div>
-      <div class="contact">Personne contact : <b data-f="contact"></b></div></div>
+      <div class="sig">Date: <span></span> Signature:<span></span></div></div>
     ${qr}
   </div>
-  <div class="bar last"><span>Véhicule d'occasion</span><span>No. d'inventaire : ${esc(String(car.stock || '').toUpperCase())}</span></div>
+  <div class="contact">Personne contact: <span data-f="contact"></span></div>
+  <div class="bar last"><span>Véhicule d'occasion</span><span>No. d'inventaire: ${esc(String(car.stock || '').toUpperCase())}</span></div>
 </section>`;
   }
 
   const CSS = `
-@page{size:Letter;margin:10mm}
-*{box-sizing:border-box}body{margin:0;font:11px/1.3 Arial,Helvetica,sans-serif;color:#000;background:#e9ebf0}
+@page{size:Letter;margin:9mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:11px/1.25 Tahoma,Verdana,"Segoe UI",Arial,sans-serif;color:#000;background:#e9ebf0}
 .tb{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#0B1430;color:#fff;font:13px Segoe UI,Arial}
 .tb input{padding:6px 8px;border-radius:6px;border:1px solid #3a4a7a;background:#14204a;color:#fff;width:190px}
 .tb button{padding:8px 14px;border:0;border-radius:8px;background:#FFC21A;color:#0B1430;font-weight:700;cursor:pointer}
 .tb small{opacity:.7}
-.page{width:8.5in;min-height:11in;margin:14px auto;padding:.45in .45in .35in;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:6px;page-break-after:always;break-after:page}
-.top{display:grid;grid-template-columns:42% 58%;gap:14px;align-items:start}
-.dealer{text-align:center;padding-top:6px}.make{font:900 30px/1 Arial Black,Arial;letter-spacing:.06em;margin-bottom:10px}
-.dl{font-weight:700;font-size:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:4px}
-.grid .k{background:#000;color:#fff;font-weight:700;text-align:center;padding:2px 4px;font-size:12.5px}
-.grid .v{text-align:center;font-weight:700;font-size:13px;padding:1px 4px 3px;min-height:18px}
-.grid .k:nth-of-type(4n+3),.grid .k:nth-of-type(4n+1){}
-.bar{background:#000;color:#fff;font-weight:700;text-align:center;padding:3px 6px;font-size:13px}
-.bar.last{display:flex;justify-content:space-between;margin-top:auto}
-.feats{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11px;min-height:120px}.feats ul{margin:2px 0;padding-left:16px}
-.mid{display:grid;grid-template-columns:45% 55%;gap:10px}
-.price{display:flex;align-items:flex-end;gap:18px;padding:6px 8px 0}.now{font:900 46px/1 Arial Black,Arial}.now sup,.was sup{font-size:.45em;vertical-align:top}
-.was{font:900 26px/1 Arial;color:#333}.tax{font-size:10px;font-style:italic;padding-left:10px}
-.pr{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;min-height:58px;border-bottom:1px solid #000;padding:4px 0}
-.pr div+div{border-left:1px solid #000;padding-left:6px}.small{font-size:9.5px;padding-top:2px}
-.t{margin:2px 0;font-size:11px}
-.wr{display:flex;gap:22px;align-items:center;padding:2px 4px}.w{display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer}.w b{font-size:18px}
-.w input{width:22px;height:18px;margin:0;accent-color:#000}
-.lines{height:46px;border-bottom:1px solid #999;background:repeating-linear-gradient(#fff 0 22px,#bbb 22px 23px)}
-.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:6px}
-.ack{font-weight:700;font-size:15px;margin-bottom:22px}.sig{font-size:13px}.sig span{display:inline-block;width:160px;border-bottom:1px solid #000;margin:0 14px 0 4px}
-.contact{font-weight:700;font-size:14px;margin-top:12px}.qr{width:92px;height:92px}
-@media print{body{background:#fff}.tb{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:calc(11in - 20mm);padding:0}}`;
+.page{width:8.5in;height:11in;margin:14px auto;padding:.4in .4in .35in;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:3px;page-break-after:always;break-after:page;overflow:hidden}
+.top{display:grid;grid-template-columns:38% 62%;gap:10px;align-items:start}
+.dealer{text-align:center;padding-top:2px}
+.dbrand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px}
+.dlogo{height:30px;width:auto}.dname{font:900 30px/1 "Arial Black",Arial;letter-spacing:.08em}
+.dl{font-weight:700;font-size:14px;line-height:1.2}.dl:empty{display:none}
+.mk{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mlogo{height:110px;width:auto;max-width:200px}
+.mname{font:900 34px/1 Georgia,"Times New Roman",serif;letter-spacing:.06em;color:#222}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:3px}
+.grid .k{background:#000;color:#fff;font-weight:700;text-align:center;padding:2px 4px;font-size:13.5px}
+.grid .v{text-align:center;font-weight:700;font-size:14px;padding:1px 4px 2px;min-height:19px}
+.bar{background:#000;color:#fff;font-weight:700;text-align:center;padding:2px 6px;font-size:14px}
+.right .bar{margin-top:2px}
+.bar.last{display:flex;justify-content:space-between;padding:3px 14px;margin-top:2px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:10.5px;line-height:1.3;min-height:120px}.feats ul{margin:2px 0;padding-left:0;list-style:none}
+.mid{display:grid;grid-template-columns:52% 48%;gap:10px;margin-top:4px}
+.price{display:flex;align-items:center;gap:26px;padding:8px 14px 0}.now{font:900 54px/1 "Arial Black",Arial}.now sup,.was sup{font-size:.5em;vertical-align:top;position:relative;top:-.1em}
+.was{font:900 30px/1 "Arial Black",Arial}.tax{font-size:9.5px;font-style:italic;padding:6px 0 0 4px}
+.pr{display:grid;grid-template-columns:1fr 1fr;font-size:11px;min-height:72px;border-bottom:1px solid #000;padding:3px 0}
+.pr div+div{border-left:1px solid #000;padding-left:4px}.small{font-size:9.5px;padding-top:2px}
+.t{margin:1px 0;font-size:11.5px}
+.wr{display:flex;gap:22px;align-items:center;padding:2px 0}.w{display:flex;align-items:center;gap:4px;font-size:11.5px;cursor:pointer;line-height:1.1}.w b{font-size:20px}
+.w input{appearance:none;-webkit-appearance:none;width:30px;height:22px;margin:0;border:2px solid #000;background:#fff;position:relative;cursor:pointer}
+.w input:checked::before,.w input:checked::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:24px;background:#000;transform:translate(-50%,-50%) rotate(54deg)}
+.w input:checked::after{transform:translate(-50%,-50%) rotate(-54deg)}
+.lines{height:34px}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:4px}
+.ack{font-weight:700;font-size:17px;margin-bottom:34px}.sig{font-size:15px}.sig span{display:inline-block;width:170px;border-bottom:1px solid #000;margin:0 8px 0 4px}
+.contact{font-weight:700;font-size:17px;margin-top:auto;padding-top:12px}.qr{width:100px;height:100px;margin-right:110px}
+@media print{body{background:#fff}.tb{display:none}.page{margin:0;box-shadow:none;width:auto;height:calc(11in - 18mm);padding:0}}`;
 
   window.printWindowSheets = function (ids) {
     const list = (ids || []).map(id => cars.find(c => c.id === id)).filter(Boolean);
@@ -8467,7 +8484,7 @@ window.addEventListener('beforeinstallprompt', e => {
 ${list.map(sheet).join('')}
 <script>
 const KEY=${JSON.stringify(DEALER_KEY)};
-function paint(){const v={};document.querySelectorAll('.tb input').forEach(i=>v[i.dataset.k]=i.value);document.querySelectorAll('[data-f]').forEach(e=>e.textContent=v[e.dataset.f]||'');try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+const BR=${JSON.stringify(BRANDS)};function paint(){const v={};document.querySelectorAll('.tb input').forEach(i=>v[i.dataset.k]=i.value);document.querySelectorAll('[data-f]').forEach(e=>e.textContent=v[e.dataset.f]||'');const br=(String(v.l1||'').toLowerCase().split(/[^a-z]+/).find(w=>BR.includes(w))||'');document.querySelectorAll('.dname').forEach(e=>e.textContent=br.toUpperCase());document.querySelectorAll('.dlogo').forEach(e=>{if(br){e.style.display='';e.src='https://cdn.simpleicons.org/'+br+'/000'}else e.style.display='none'});try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
 document.querySelectorAll('.tb input').forEach(i=>i.addEventListener('input',paint));paint();
 document.querySelectorAll('.wc').forEach(c=>c.addEventListener('change',()=>{if(c.checked)document.querySelectorAll('.wc[data-i="'+c.dataset.i+'"]').forEach(o=>{if(o!==c)o.checked=false})}));
 <\/script></body></html>`);
