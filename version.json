@@ -1,5 +1,5 @@
 {
-  "version": "3.64.0",
+  "version": "3.65.0",
   "releaseDate": "2026-12-08",
-  "changelog": "Full vehicle editor: 'Add Car' and 'Edit' now open a complete car sheet like D2C's. Status, VIN (with one-click VIN decode), stock, make/model/year, FR + EN version, price / original / market / cost, km, transmission, drivetrain, fuel, colours, engine, doors, passengers, FR + EN descriptions and repairs, warranty, a bilingual options checklist, CarFax + YouTube links, and a photo manager (add, set cover, reorder, delete). First step toward feeding your own dealer website."
+  "changelog": "New look for Add Car / Edit: a live preview of the listing on the right (photo, price, km, CarFax) that updates as you type, plus a Listing quality score that shows what is still missing. Tap-to-pick buttons for condition, category, transmission and drivetrain, on/off switches, $ and km inside the boxes, options as tap-chips with a search, drag-and-drop photos (drag to reorder, big cover photo), and a CarFax section: click the CarFax badge to open the report."
 }

@@ -72,3 +72,4 @@ Never published: `cost`, `notes`, buyer fields, `posted`, `soldBy`.
   auto-ticks from existing feature text. Photo manager: add, set cover, move left/right, delete. Legacy values not in the
   dropdowns are kept (shown as an extra option). Tested: new car round-trip, legacy car round-trip, mobile 375px.
   Next: Phase 2 (public feed).
+- 2026-12-08: **Editor redesign (CRM v3.65.0).** Two-column layout with a sticky live listing preview + "Listing quality" checklist (12 checks, click to jump to the missing box), section tabs with scroll-spy, VIN hero box, pill selectors (hidden <select> keeps the value), toggle switches, $/km affixes, options as chips with FR/EN search, drag & drop photo upload + drag-to-reorder (cover tile is 2x), CarFax section with a CARFAX badge that opens the report link (or carfax.ca). Adding photos to a brand-new car saves it first. Light/dark + 375px checked.
