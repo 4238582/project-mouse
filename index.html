@@ -668,6 +668,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
 .sidebar-logo-sub { font-size: 9px; color: var(--sidebar-fg); letter-spacing: 1px; text-transform: uppercase; }
 .sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
 .sidebar-divider { border-top: 1px solid var(--sidebar-border); margin: 10px 6px; }
+.sidebar-section-label { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sidebar-muted, rgba(255,255,255,.5)); padding: 4px 12px 4px 26px; white-space: nowrap; overflow: hidden; }
 .sidebar-nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--sidebar-fg); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 .sidebar-nav-item:hover { background: var(--sidebar-hover); color: #fff; }
 .sidebar-nav-item.active { background: var(--sidebar-active); color: #fff; }
@@ -704,10 +705,11 @@ input:focus, textarea:focus { border-color: var(--accent); }
   .sidebar-footer { padding: 12px 14px 0; }
 
   /* Labels fade in with the rail */
-  .sidebar-nav-item .nav-label, .sidebar-logo-label, .sidebar-footer {
+  .sidebar-nav-item .nav-label, .sidebar-logo-label, .sidebar-footer, .sidebar-section-label {
     opacity: 0; transition: opacity .2s ease .05s;
   }
   .sidebar:hover .nav-label, .sidebar:hover .sidebar-logo-label, .sidebar:hover .sidebar-footer,
+  .sidebar:hover .sidebar-section-label, body.nav-locked .sidebar-section-label,
   body.nav-locked .nav-label, body.nav-locked .sidebar-logo-label, body.nav-locked .sidebar-footer {
     opacity: 1;
   }
@@ -2373,6 +2375,24 @@ const PLAN_FEATURES = {
   ultimate: ['inventory', 'posting', 'tradein', 'crm'],
 };
 const PLAN_LABELS = { base: 'Base', pro: 'Pro', ultimate: 'Ultimate' };
+// À la carte modules (new way to sell, 2026-12-09): the Accounts Hub plan can be a list of the
+// sections a dealership bought, joined by "+", e.g. "inventory", "inventory+crm", "inventory+tradein+crm".
+// Sections they didn't buy are not shown at all. The old base/pro/ultimate names keep working.
+const MODULES = {
+  inventory: { label: 'Inventory', feats: ['inventory', 'posting'] },
+  crm:       { label: 'CRM',       feats: ['crm'] },
+  tradein:   { label: 'Trade-In',  feats: ['tradein'] },
+};
+function planModules() {
+  if (!hubPlan) return null;
+  const mods = hubPlan.split(/[+,\s]+/).filter(m => MODULES[m]);
+  return mods.length ? mods : null;
+}
+function planLabel() {
+  if (!hubPlan) return '';
+  const mods = planModules();
+  return mods ? mods.map(m => MODULES[m].label).join(' + ') : (PLAN_LABELS[hubPlan] || hubPlan);
+}
 // Which feature each page belongs to. Pages not listed are always available (e.g. Settings).
 const PAGE_FEATURE = {
   inventory: 'inventory', add: 'inventory', editcar: 'inventory', dashboard: 'inventory',
@@ -2382,7 +2402,10 @@ const PAGE_FEATURE = {
 };
 function planFeatures() {
   if (!hubPlan) return null;                  // unknown plan → unrestricted
-  return PLAN_FEATURES[hubPlan] || null;      // unrecognized plan name → unrestricted, don't lock out
+  if (PLAN_FEATURES[hubPlan]) return PLAN_FEATURES[hubPlan];
+  const mods = planModules();
+  if (mods) return [...new Set(mods.flatMap(m => MODULES[m].feats))];
+  return null;                                // unrecognized plan name → unrestricted, don't lock out
 }
 function hasFeature(f) {
   const feats = planFeatures();
@@ -2399,7 +2422,7 @@ function currentPageId() {
   return open || 'inventory';
 }
 function defaultPageForPlan() {
-  return ['inventory', 'tradein', 'setup'].find(pageAllowed) || 'setup';
+  return ['inventory', 'leadweb', 'tradein', 'setup'].find(pageAllowed) || 'setup';
 }
 
 const fbApp = initializeApp({
@@ -6174,7 +6197,7 @@ window.toggleAcctMenu = function() {
     `<button class="acct-item check" onclick="window.tqSetRole('${key}')"><span><div>${lbl}</div><div style="font-size:11px;color:var(--muted);">${desc}</div></span>${tqRole === key ? '✓' : ''}</button>`;
   m.innerHTML = `
     <div class="acct-head"><div class="nm">${name}</div><div class="rl">${roleBadge} · ${hubMembership ? hubMembership.org_name : 'Hull Hyundai'}</div>
-      ${hubPlan ? `<div class="rl" style="margin-top:4px;">Forfait <b style="color:#16a34a;">${PLAN_LABELS[hubPlan] || hubPlan}</b></div>` : ''}</div>
+      ${hubPlan ? `<div class="rl" style="margin-top:4px;">Forfait <b style="color:#16a34a;">${planLabel()}</b></div>` : ''}</div>
     <div class="acct-lbl">Rôle du compte</div>
     ${hubMembership
       ? `<div style="padding:6px 12px 10px;font-size:12px;color:var(--muted);">🔒 Rôle assigné par l'administrateur de ${hubMembership.org_name}.</div>`
@@ -6238,13 +6261,21 @@ function navItemHtml(item) {
   </div>`;
 }
 function renderSidebar() {
-  // Only show what the customer's plan includes — locked sections aren't rendered at all.
+  // Three separate sections — Inventory, CRM, Trade-In — sold à la carte. Only what the
+  // dealership's plan includes is rendered; a section they didn't buy doesn't appear at all.
   const allow = (items) => items.filter(i => pageAllowed(i.id));
-  const main = allow(NAV_MAIN), trade = allow(NAV_TRADEIN);
-  document.getElementById('sidebarNavMain').innerHTML = main.map(navItemHtml).join('')
-    + (trade.length ? '<div class="sidebar-divider"></div>' + trade.map(navItemHtml).join('') : '')
-    + '<div class="sidebar-divider"></div>';
-  document.getElementById('sidebarNavManage').innerHTML = allow(NAV_MANAGE).map(navItemHtml).join('');
+  const all = [...NAV_MAIN, ...NAV_MANAGE, ...NAV_TRADEIN];
+  const pick = ids => allow(ids.map(id => all.find(i => i.id === id)).filter(Boolean));
+  const groups = [
+    { label: 'Inventory', items: pick(['dashboard', 'inventory', 'buycars']) },
+    { label: 'CRM',       items: pick(['leadweb', 'customers', 'leads', 'schedule', 'emails', 'inbox', 'analytics']) },
+    { label: 'Trade-In',  items: pick(['tradein', 'evalnew', 'evallist']) },
+  ].filter(g => g.items.length);
+  document.getElementById('sidebarNavMain').innerHTML = groups.map((g, i) =>
+    (i ? '<div class="sidebar-divider"></div>' : '') +
+    `<div class="sidebar-section-label">${g.label}</div>` + g.items.map(navItemHtml).join('')
+  ).join('') + '<div class="sidebar-divider"></div>';
+  document.getElementById('sidebarNavManage').innerHTML = pick(['setup']).map(navItemHtml).join('');
 }
 // Nav lock — pins the hover rail open (Activix's "Verrouiller la navigation"), remembered per device.
 window.toggleNavLock = function() {
@@ -6386,8 +6417,8 @@ function renderDashboard() {
 window.switchTab = function(name) {
   // Plan gate: a locked page can't be opened, even by a direct call/deep link.
   if (!pageAllowed(name)) {
-    const need = PAGE_FEATURE[name] === 'tradein' ? 'Pro' : 'Ultimate';
-    showToast(`🔒 Cette section fait partie du forfait ${need}.`);
+    const need = PAGE_FEATURE[name] === 'tradein' ? 'Trade-In' : PAGE_FEATURE[name] === 'crm' ? 'CRM' : 'Inventory';
+    showToast(`🔒 La section ${need} ne fait pas partie de votre forfait.`);
     return;
   }
   ALL_PAGES.forEach(t => {
@@ -7458,7 +7489,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.68.0';
+const CURRENT_VERSION = '3.69.0';
 
 async function autoCheckVersion(silent = true) {
   try {

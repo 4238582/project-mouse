@@ -1,5 +1,5 @@
 {
-  "version": "3.68.0",
+  "version": "3.69.0",
   "releaseDate": "2026-12-09",
-  "changelog": "NEW Garbage Bin. Delivered cars move to the Bin 2 weeks after delivery, and 🗑️ Delete now sends a car to the Bin instead of erasing it. You can restore any car from the Bin for 2 months. Photos are deleted from the cloud 1 month after delivery (or 1 month after a delete) to keep storage small. After 2 months in the Bin a car is gone for good (the sale details stay logged for a year). Window sheets also match the paper étiquette now."
+  "changelog": "The app is now split into three sections, each with its own heading in the menu: Inventory (inventory, auto-poster, Cars to Buy), CRM (Lead Web, Customers, Mass Texting, Calendar, Emails, Inbox, Analytics) and Trade-In. Each section is sold on its own: a dealership only sees the sections it purchased. Also: Garbage Bin for delivered/deleted cars."
 }
