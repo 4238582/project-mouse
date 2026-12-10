@@ -1,5 +1,5 @@
 {
-  "version": "3.71.0",
-  "releaseDate": "2026-12-09",
-  "changelog": "Owner-only Admin section in the menu with a shortcut to the Accounts Hub (licenses for every dealership). Only the owner's account sees it, and the Hub itself only lets the owner in."
+  "version": "3.71.1",
+  "releaseDate": "2026-12-10",
+  "changelog": "Extension 1.4.3: Marketplace posting now works with French AND English Facebook and dealer pages (Body style was missed in French). Original lot photos no longer post blank/white — sign into D2C for the original photos, otherwise the website photos are used."
 }
