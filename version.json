@@ -1,5 +1,5 @@
 {
-  "version": "3.71.1",
+  "version": "3.72.0",
   "releaseDate": "2026-12-10",
-  "changelog": "Extension 1.4.3: Marketplace posting now works with French AND English Facebook and dealer pages (Body style was missed in French). Original lot photos no longer post blank/white — sign into D2C for the original photos, otherwise the website photos are used."
+  "changelog": "New: Book a demo link on the login screen. Owner only: Leads and Marketing shortcuts in the Admin section."
 }
