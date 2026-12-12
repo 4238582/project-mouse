@@ -1,5 +1,5 @@
 {
-  "version": "3.73.0",
+  "version": "3.73.1",
   "releaseDate": "2026-12-12",
-  "changelog": "Settings → Inventory Tools: new \"Scan my Facebook listings\" button marks every car Posted or To post. New Auto-poster-only plan (extension 1.5.0): salesmen can use the extension without the app, and their posted list comes over when they upgrade."
+  "changelog": "Extension 1.5.1: Auto-poster-only salesmen get their Posted / To post list saved to their account, so it follows them to any computer."
 }
