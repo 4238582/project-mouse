@@ -1497,6 +1497,11 @@ function carDeal(car) { const p = +car.price, o = +car.origPrice; return p > 0 &
         <div class="settings-panel" id="panel-tools">
           <div class="config-title" style="margin-bottom:2px;">Inventory Tools</div>
           <div class="config-desc" style="margin-bottom:14px;">Bulk actions and local preferences for your inventory.</div>
+          <div class="card" style="margin-bottom:12px;border-color:#bfdbfe;">
+            <div class="config-title" style="color:#1F47E6;">🔍 Scan my Facebook listings</div>
+            <div class="config-desc">Checks every active car in your inventory against <b>your</b> Facebook Marketplace listings and marks each one <b>Posted</b> or <b>To post</b>. Use it after switching from the extension alone to the full app, on a new computer, or anytime the Posted badges look wrong. Needs the Swiftly Auto extension and Facebook signed in; takes about 5 seconds per car — keep the Facebook tab open.</div>
+            <button class="btn btn-primary" style="width:100%;" onclick="window.scoutFacebook()">🔍 Scan my Facebook listings</button>
+          </div>
           <div class="card" style="border-color:#fecaca;">
             <div class="config-title" style="color:#dc2626;">🗑️ Reset Inventory</div>
             <div class="config-desc">Wipes all <b>active</b> cars so you can re-scan D2C fresh. <b>Keeps your Sold &amp; Delivered cars.</b> Syncs to every device — can't be undone.</div>
@@ -2384,6 +2389,9 @@ const MODULES = {
   inventory: { label: 'Inventory', feats: ['inventory', 'posting'] },
   crm:       { label: 'CRM',       feats: ['crm'] },
   tradein:   { label: 'Trade-In',  feats: ['tradein'] },
+  // The Chrome extension sold on its own: no app sections. If they upgrade, Inventory is added and
+  // the extension hands over every car they posted (and Settings → Scan my Facebook listings).
+  poster:    { label: 'Auto-poster', feats: [] },
 };
 // ── Owner "View as client" ───────────────────────────────────────────────────
 // The app owner can preview exactly what a client with a given set of sections sees
@@ -4667,6 +4675,8 @@ function scheduleInventorySnapshot() {
 }
 function publishInventorySnapshot() {
   try {
+    // Auto-poster-only plan: the extension keeps its own list; don't replace it with an empty one.
+    if (!hasFeature('inventory')) { if (hubAccessOk) postLicenseToExtension(); return; }
     const up = s => String(s || '').trim().toUpperCase();
     const snapshot = {
       ts: Date.now(),
@@ -4679,6 +4689,7 @@ function publishInventorySnapshot() {
           posted: !!ps.posted, postedAt: ps.postedAt || null,
           sold: !!c.sold, delivered: !!c.delivered,
           name: [c.year, c.make, c.model].filter(Boolean).join(' '),
+          url: c.dealerUrl || '',
         };
       }),
     };
@@ -4692,18 +4703,27 @@ function publishInventorySnapshot() {
 window.addEventListener('message', function(e) {
   if (e.source !== window || !e.data || e.data.type !== 'snake:sitePosted') return;
   if (!currentUser) return; // not signed in yet — the extension re-sends after the next snapshot
+  // Auto-poster-only plan: no Inventory here, so leave the queue with the extension (it is that
+  // salesman's posted list). It comes over the day Inventory is added to the plan.
+  if (!hubAccessOk || !hasFeature('inventory')) return; // hubAccessOk = the plan is known by now
   const items = Array.isArray(e.data.items) ? e.data.items : [];
   const acked = [];
   let created = 0, changed = 0;
+  const DAY = 24 * 3600 * 1000;
   items.forEach((it, i) => {
     if (!it || !it.key) return;
-    acked.push(it.key);
     const v = it.vehicle || {};
     const stock = String(it.stock || v.stockNumber || '').trim();
     const vin = String(it.vin || v.vin || '').trim();
-    if (!stock && !vin) return;
+    if (!stock && !vin) { acked.push(it.key); return; }
+    const age = Date.now() - (Number(it.ts) || 0);
     let car = findExistingCar(stock, vin);
-    if (!car && it.posted !== false && (v.year || v.make || v.model)) {
+    // Car not here yet and nothing to create it from (a "Posted" click or a Facebook scan): keep it
+    // queued so it applies once the inventory is scanned in. Give up after 60 days.
+    if (!car && !(v.year || v.make || v.model)) { if (age > 60 * DAY) acked.push(it.key); return; }
+    acked.push(it.key);
+    // Never re-create a car from an old post (probably sold long ago) — 45 days max.
+    if (!car && it.posted !== false && (v.year || v.make || v.model) && age <= 45 * DAY) {
       car = {
         id: Date.now() + i, stock, vin, photos: [], posted: false, scannedAt: Date.now(),
         year: v.year || '', make: v.make || '', model: v.model || '', trim: v.trim || '',
@@ -6213,6 +6233,7 @@ const VIEW_AS_OPTIONS = [
   ['inventory+tradein+crm', 'Les 3 sections'],
   ['crm', 'CRM seulement'],
   ['tradein', 'Trade-In seulement'],
+  ['poster', 'Auto-poster seulement (extension)'],
 ];
 window.setViewAs = function(v) {
   if (!isOwner) return;
@@ -7567,7 +7588,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.72.1';
+const CURRENT_VERSION = '3.73.0';
 
 async function autoCheckVersion(silent = true) {
   try {
