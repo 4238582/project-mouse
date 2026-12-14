@@ -1,5 +1,5 @@
 {
-  "version": "3.73.1",
-  "releaseDate": "2026-12-12",
-  "changelog": "Extension 1.5.1: Auto-poster-only salesmen get their Posted / To post list saved to their account, so it follows them to any computer."
+  "version": "3.73.2",
+  "releaseDate": "2026-12-14",
+  "changelog": "Descriptions now always end with the dealership name. Extension 1.6.0: AI-written descriptions (English by default, French option)."
 }

@@ -5211,9 +5211,9 @@ window.generateDescription = function(carId) {
   if (quickEN) en += `🚙 ${quickEN}\n`;
   if (price)   en += carDeal(car) ? `💰 ${price} CAD (was $${carDeal(car).toLocaleString()}, price drop!)\n` : `💰 ${price} CAD\n`;
   en += `\n${isNew ? 'Brand new and ready for its first adventure!' : 'A great little ride, inspected and ready to go!'} 🚗💨\n`;
-  en += `\n📍 Hull Hyundai — Gatineau, QC`;
   en += `\n🔑 Stock #${car.stock || 'N/A'} · VIN: ${car.vin || 'N/A'}`;
-  en += `\n\n💬 Message me — let's get you driving! 😊`;
+  en += `\n💬 Message me — let's get you driving! 😊`;
+  en += `\n\n📍 Hull Hyundai — Gatineau, QC`; // dealership name always LAST (legal)
 
   // ── French (court & mignon) ────────────────────────────────────────────────
   const transFR = /manual|manuel/i.test(transEN) ? 'Manuelle' : 'Automatique';
@@ -5223,9 +5223,9 @@ window.generateDescription = function(carId) {
   if (quickFR) fr += `🚙 ${quickFR}\n`;
   if (price)   fr += carDeal(car) ? `💰 ${price} CAD (était ${carDeal(car).toLocaleString('fr-CA')} $, prix réduit!)\n` : `💰 ${price} CAD\n`;
   fr += `\n${isNew ? 'Flambant neuf et prêt pour sa première aventure!' : 'Un beau véhicule, inspecté et prêt à rouler!'} 🚗💨\n`;
-  fr += `\n📍 Hull Hyundai — Gatineau, QC`;
   fr += `\n🔑 Stock #${car.stock || 'N/A'} · NIV: ${car.vin || 'N/A'}`;
-  fr += `\n\n💬 Écrivez-moi — on vous trouve votre prochaine voiture! 😊`;
+  fr += `\n💬 Écrivez-moi — on vous trouve votre prochaine voiture! 😊`;
+  fr += `\n\n📍 Hull Hyundai — Gatineau, QC`; // dealership name always LAST (legal)
 
   document.getElementById('desc-en-' + carId).innerText = en;
   document.getElementById('desc-fr-' + carId).innerText = fr;
@@ -7588,7 +7588,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.73.1';
+const CURRENT_VERSION = '3.73.2';
 
 async function autoCheckVersion(silent = true) {
   try {
