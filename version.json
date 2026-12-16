@@ -1,5 +1,5 @@
 {
-  "version": "3.73.2",
-  "releaseDate": "2026-12-14",
-  "changelog": "Descriptions now always end with the dealership name. Extension 1.6.0: AI-written descriptions (English by default, French option)."
+  "version": "3.73.3",
+  "releaseDate": "2026-12-16",
+  "changelog": "Extension 1.6.1: every photo now posts for models with a space in the name (Santa Fe, IONIQ 5...); a missing original photo is always replaced by the website photo."
 }
