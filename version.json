@@ -1,5 +1,5 @@
 {
-  "version": "3.73.3",
+  "version": "3.74.0",
   "releaseDate": "2026-12-16",
-  "changelog": "Extension 1.6.1: every photo now posts for models with a space in the name (Santa Fe, IONIQ 5...); a missing original photo is always replaced by the website photo."
+  "changelog": "Extension 1.7.0: pre-launch fixes. Colours, automatic vs manual and hybrid fuel now post correctly; French new-car pages work; new cars without lot photos use the maker's picture; missing price/mileage/photos are flagged; the extension only unlocks with a real app sign-in; Facebook panel in French for French Facebook."
 }

@@ -2368,12 +2368,18 @@ async function checkHubAccess(email) {
 // of his own app over a network hiccup or a missing entitlement row).
 let hubPlan = null;
 // Extension license: once THIS app's Accounts Hub check passed, tell the Swiftly extension who is
-// signed in (it re-verifies the email with the Hub itself). Signed out / no access → it locks.
+// signed in, with the Firebase sign-in token as proof (the extension checks Google's signature on
+// it, so typing someone else's email into the page can't unlock it; it also re-verifies the email
+// with the Hub itself). Signed out / no access → it locks.
 let hubAccessOk = false;
-function postLicenseToExtension() {
+async function postLicenseToExtension() {
   try {
     const email = (hubAccessOk && currentUser && currentUser.email) || '';
-    window.postMessage({ type: 'mouse:license', email }, '*');
+    let idToken = '';
+    if (email && currentUser && typeof currentUser.getIdToken === 'function') {
+      try { idToken = await currentUser.getIdToken(); } catch (e) {}
+    }
+    window.postMessage({ type: 'mouse:license', email, idToken }, '*');
   } catch (e) {}
 }
 const PLAN_FEATURES = {
@@ -2552,10 +2558,10 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   hubAccessOk = true;
+  currentUser = user; // set BEFORE telling the extension (it used to get an empty email = "signed out")
   postLicenseToExtension();
 
   hideAuthGate();
-  currentUser = user;
   await checkOwner(user.email);
   renderViewAsBanner();
   // Plan is known now (set by checkHubAccess) — rebuild the nav so locked bundles disappear,
@@ -7588,7 +7594,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.73.3';
+const CURRENT_VERSION = '3.74.0';
 
 async function autoCheckVersion(silent = true) {
   try {
