@@ -1,5 +1,5 @@
 {
-  "version": "3.74.0",
-  "releaseDate": "2026-12-16",
-  "changelog": "Extension 1.7.0: pre-launch fixes. Colours, automatic vs manual and hybrid fuel now post correctly; French new-car pages work; new cars without lot photos use the maker's picture; missing price/mileage/photos are flagged; the extension only unlocks with a real app sign-in; Facebook panel in French for French Facebook."
+  "version": "3.74.1",
+  "releaseDate": "2026-12-18",
+  "changelog": "Extension 1.7.1: Facebook descriptions are now short and clean (price, km, colours, a one-line intro and 6 highlights), with the dealership always last."
 }
