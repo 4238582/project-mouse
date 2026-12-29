@@ -3,7 +3,7 @@
 // and only read here, server-side. The app calls this function; it sends the text.
 
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
-const { defineSecret } = require("firebase-functions/params");
+const { defineSecret, defineString } = require("firebase-functions/params");
 const twilio = require("twilio");
 const admin = require("firebase-admin");
 
@@ -85,5 +85,57 @@ exports.receiveWebLead = onRequest({ region: "us-central1", cors: true }, async 
   } catch (e) {
     console.error("receiveWebLead error:", e && e.message);
     res.status(500).json({ ok: false, error: "Something went wrong saving your info. Please call the dealership directly." });
+  }
+});
+
+// ── Phone agent (Fish AI) ───────────────────────────────────────────────────
+// Settings live in functions/.env (not in git): FISH_OWNER_UID = the Swiftly account whose cars are
+// searched and who sees the calls; FISH_NUMBER = the agent's own phone number.
+const { searchCars } = require("./car-lookup");
+const { verify, toCall } = require("./fish-calls");
+const FISH_OWNER_UID = defineString("FISH_OWNER_UID");
+const FISH_NUMBER = defineString("FISH_NUMBER");
+
+// The agent asks this during a call: "any Elantras under $20,000?". No sign-in, because it only
+// returns what the dealership website already shows (car-lookup.js decides which fields).
+let carCache = null;
+exports.carLookup = onRequest({ region: "us-central1", maxInstances: 3 }, async (req, res) => {
+  if (req.method !== "POST") { res.status(405).send("Use POST"); return; }
+  try {
+    if (!carCache || Date.now() - carCache.at > 60 * 1000) {
+      const snap = await db.doc(`users/${FISH_OWNER_UID.value()}/data/inventory`).get();
+      const d = snap.data() || {};
+      carCache = { at: Date.now(), cars: JSON.parse(d.cars || "[]"), deleted: JSON.parse(d.deletedIds || "[]") };
+    }
+    res.json(searchCars(carCache.cars, carCache.deleted, req.body && typeof req.body === "object" ? req.body : {}));
+  } catch (e) {
+    console.error("carLookup error:", e && e.message);
+    res.status(500).json({ note: "The car list can't be reached. Do not guess. Offer to check and call back." });
+  }
+});
+
+// Fish posts here after each call. Only signed requests are saved, under the owner's own account
+// (firestore.rules: users/{uid}/** is readable by that user only).
+// Off until the owner has run: firebase functions:secrets:set FISH_WEBHOOK_SECRET
+// (Firebase refuses every deploy while a declared secret has no value.) Then set this to true.
+const CALLS_READY = false;
+const FISH_WEBHOOK_SECRET = CALLS_READY ? defineSecret("FISH_WEBHOOK_SECRET") : null;
+if (CALLS_READY) exports.fishCall = onRequest({ region: "us-central1", maxInstances: 3, secrets: [FISH_WEBHOOK_SECRET] }, async (req, res) => {
+  if (req.method !== "POST") { res.status(405).send("Use POST"); return; }
+  if (!verify(req.rawBody, req.get("X-Fish-Webhook-Signature"), FISH_WEBHOOK_SECRET.value().trim())) { res.status(401).send("Bad signature"); return; }
+  const hit = toCall(req.body, FISH_NUMBER.value());
+  if (!hit) { res.json({ ok: true, ignored: true }); return; }
+  try {
+    const ref = db.doc(`users/${FISH_OWNER_UID.value()}/aiCalls/${hit.id}`);
+    await db.runTransaction(async (tx) => {
+      const old = (await tx.get(ref)).data();
+      // Fish can resend, out of order: never let older notes replace newer ones.
+      if (hit.call.analyzedAt && old && old.analyzedAt > hit.call.analyzedAt) return;
+      tx.set(ref, { ...hit.call, savedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    });
+    res.json({ ok: true });
+  } catch (e) {
+    console.error("fishCall error:", e && e.message);
+    res.status(500).json({ ok: false }); // Fish tries again later
   }
 });
