@@ -368,7 +368,25 @@ input:focus, textarea:focus { border-color: var(--accent); }
 .aic-line { max-width: 80%; width: fit-content; padding: 8px 12px; border-radius: 10px; margin-top: 8px; font-size: 13px; line-height: 1.5; background: var(--surface2); overflow-wrap: anywhere; }
 .aic-line.client { margin-left: auto; background: var(--accent); color: #fff; }
 .aic-card summary { cursor: pointer; font-size: 13px; font-weight: 600; margin-top: 14px; }
-@media (max-width: 800px) { .aic-grid { grid-template-columns: minmax(0, 1fr); } .aic-clients { max-height: 40vh; overflow: auto; } }
+.aic-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: var(--muted); }
+.aic-dot.yes { background: var(--success); }
+.aic-dot.no, .aic-dot.lost { background: #ef4444; }
+.aic-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.aic-bar .fu-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.beta-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); margin-left: 8px; vertical-align: middle; }
+.fu-list { display: grid; gap: 14px; max-width: 760px; }
+.fu-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.fu-name { background: none; border: 0; padding: 0; color: var(--text); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.fu-name:hover { text-decoration: underline; }
+.fu-quote { font-size: 13px; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
+.fu-text { width: 100%; box-sizing: border-box; margin-top: 12px; padding: 10px 12px; min-height: 112px; resize: vertical; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 16px; line-height: 1.5; }
+.fu-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.fu-btn { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.fu-btn.main, .fu-lang .fu-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fu-btn.plain { background: none; border-color: transparent; color: var(--muted); padding: 0 8px; }
+.fu-lang { display: flex; gap: 4px; flex-shrink: 0; }
+.fu-ask { font-size: 14px; font-weight: 600; margin-right: 4px; }
+@media (max-width: 800px) { .fu-text { min-height: 210px; } .aic-grid { grid-template-columns: minmax(0, 1fr); } .aic-clients { max-height: 40vh; overflow: auto; } }
 .lx-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; white-space: nowrap; }
 .lx-tbl th { padding: 10px 8px; text-align: center; font-weight: 600; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; }
 .lx-tbl td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -1676,11 +1694,18 @@ function carDeal(car) { const p = +car.price, o = +car.origPrice; return p > 0 &
 
   <!-- AI CALLS — owner only (see pageAllowed) -->
   <div id="tab-aicalls" style="display:none;">
-    <div class="lx-head"><div class="section-title" style="margin:0;" data-i18n="nav.aicalls">AI Calls</div></div>
+    <div class="lx-head"><div style="display:flex;align-items:center;"><div class="section-title" style="margin:0;" data-i18n="nav.aicalls">AI Calls</div><span class="beta-tag">Beta</span></div></div>
+    <div class="aic-bar" id="aicBar"></div>
     <div class="aic-grid">
       <div class="ax-card aic-clients" id="aicClients"></div>
       <div id="aicDetail"></div>
     </div>
+  </div>
+
+  <!-- FOLLOW-UPS — owner only (see pageAllowed). Nothing is ever sent from here by itself. -->
+  <div id="tab-followups" style="display:none;">
+    <div class="lx-head"><div style="display:flex;align-items:center;"><div class="section-title" style="margin:0;" data-i18n="nav.followups">Follow-ups</div><span class="beta-tag">Beta</span></div><span class="aic-sub" id="fuCount"></span></div>
+    <div class="fu-list" id="fuList"></div>
   </div>
 
   <!-- TRADE-IN — TABLEAU DE BORD -->
@@ -2469,7 +2494,7 @@ function hasFeature(f) {
   return !feats || feats.includes(f);
 }
 function pageAllowed(page) {
-  if (page === 'aicalls') return isOwner; // private to the owner for now, whatever the plan
+  if (page === 'aicalls' || page === 'followups') return isOwner; // private to the owner for now, whatever the plan
   const f = PAGE_FEATURE[page];
   return !f || hasFeature(f);
 }
@@ -2744,12 +2769,31 @@ function startWebLeadsSync() {
   webLeadsUnsub = onSnapshot(q, (snap) => {
     webLeads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderWebLeads();
+    renderFollowups(true);
   }, (err) => { console.warn('webLeads sync error', err); });
 }
 // ── AI Calls (owner only) ────────────────────────────────────────────────────
 // Notes + transcript of every phone-agent call, grouped by client. The fishCall Cloud Function
 // writes them to users/{uid}/aiCalls, which firestore.rules lets only that user read.
-let aiCalls = [], aiCallsUnsub = null, aiCallsError = '', aicPhone = null;
+let aiCalls = [], aiCallsUnsub = null, aiCallsError = '', aicPhone = null, aicFilter = 'all';
+// CALL-LOGIC-START (tested by tests/followups.test.mjs)
+const AIC_LOST_AFTER = 5; // calls without a pickup
+// One call → 'yes' (a person picked up), 'wait', or why not: no_answer, busy, failed, voicemail, silent
+function aicOutcome(c) {
+  if (c.direction !== 'outbound' || c.answeredBy === 'human') return 'yes';
+  if (c.answeredBy === 'voicemail') return 'voicemail';
+  if (['no_answer', 'busy', 'failed'].includes(c.dialStatus)) return c.dialStatus;
+  if (c.endReason === 'dial_failed') return 'no_answer';
+  if ((c.transcript || []).some(l => l.who === 'client')) return 'yes';
+  return c.analyzedAt || c.notesStatus ? 'silent' : 'wait';
+}
+// One client → { light: yes | no | lost | wait, times: how often we called them }
+function aicStatus(calls) {
+  const all = calls.map(aicOutcome), times = calls.filter(c => c.direction === 'outbound').length;
+  const light = all.includes('yes') ? 'yes' : times >= AIC_LOST_AFTER ? 'lost' : all.every(o => o === 'wait') ? 'wait' : 'no';
+  return { light, times };
+}
+// CALL-LOGIC-END
 const aicEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function startAiCallsSync() {
   if (!currentUser || !isOwner || aiCallsUnsub) return;
@@ -2779,35 +2823,245 @@ function aicName(calls) {
   }
   return '';
 }
+// Unanswered calls have no notes, so fall back to the name on the client's sheet.
+function aicClientName(phone, calls) {
+  const p = fuPhone(phone);
+  return aicName(calls) || (p && [...webLeads, ...customers].find(x => x.name && fuPhone(x.phone) === p)?.name) || '';
+}
+// The reds as a file Fish's Campaigns page accepts. Leaves out lost clients and anyone marked "Do not market".
+function aicRedialList(clients, status) {
+  const blocked = new Set([...webLeads, ...customers].filter(x => x.doNotMarket).map(x => fuPhone(x.phone)));
+  const rows = [...clients].filter(([phone]) => status.get(phone).light === 'no' && fuPhone(phone) && !blocked.has(fuPhone(phone)));
+  if (!rows.length) { showToast(t('aic.noneHere')); return; }
+  if (!confirm(t('aic.redialQ') + ' ' + rows.length)) return;
+  const csv = 'phone_number,customer_name\r\n' + rows.map(([phone, calls]) => `+1${fuPhone(phone)},${aicClientName(phone, calls).replace(/[^\p{L}\p{N} .'-]/gu, '').replace(/^[^\p{L}]+/u, '')}`).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+  a.download = 'call-again.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 function renderAiCalls() {
   const list = document.getElementById('aicClients'), detail = document.getElementById('aicDetail');
   if (!list || !detail) return;
   const clients = new Map();
   aiCalls.forEach(c => { const k = c.phone || ''; clients.has(k) ? clients.get(k).push(c) : clients.set(k, [c]); });
+  const bar = document.getElementById('aicBar');
   if (!clients.size) {
-    list.innerHTML = '';
+    list.innerHTML = ''; bar.innerHTML = '';
     detail.innerHTML = `<div class="empty-state"><h3>${t(aiCallsError ? 'aic.errorTitle' : 'aic.emptyTitle')}</h3><p>${aiCallsError ? aicEsc(aiCallsError) : t('aic.empty')}</p></div>`;
     return;
   }
-  if (!clients.has(aicPhone)) aicPhone = clients.keys().next().value;
-  list.innerHTML = [...clients].map(([phone, calls]) => {
-    const name = aicName(calls);
-    return `<button class="aic-client${phone === aicPhone ? ' on' : ''}" data-phone="${aicEsc(phone)}"><strong>${aicEsc(name || aicFmtPhone(phone))}</strong>
-      <div class="aic-sub">${name ? aicEsc(aicFmtPhone(phone)) + ' · ' : ''}${calls.length} ${t(calls.length > 1 ? 'aic.calls' : 'aic.call')} · ${aicEsc(aicWhen(calls[0]))}</div></button>`;
+  const status = new Map([...clients].map(([phone, calls]) => [phone, aicStatus(calls)]));
+  const count = f => [...status.values()].filter(s => f === 'all' || s.light === f).length;
+  bar.innerHTML = ['all', 'yes', 'no', 'lost'].map(f => `<button type="button" class="fu-btn${aicFilter === f ? ' on' : ''}" data-f="${f}">${t('aic.' + f)} ${count(f)}</button>`).join('')
+    + (count('no') ? `<button type="button" class="fu-btn" data-redial="1">${t('aic.redial')}</button>` : '');
+  bar.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => { aicFilter = b.dataset.f; renderAiCalls(); }; });
+  const redial = bar.querySelector('[data-redial]');
+  if (redial) redial.onclick = () => aicRedialList(clients, status);
+  const shown = [...clients].filter(([phone]) => aicFilter === 'all' || status.get(phone).light === aicFilter);
+  if (!shown.length) { list.innerHTML = ''; detail.innerHTML = `<div class="empty-state"><p>${t('aic.noneHere')}</p></div>`; return; }
+  if (!shown.some(([phone]) => phone === aicPhone)) aicPhone = shown[0][0];
+  list.innerHTML = shown.map(([phone, calls]) => {
+    const name = aicClientName(phone, calls), st = status.get(phone);
+    return `<button class="aic-client${phone === aicPhone ? ' on' : ''}" data-phone="${aicEsc(phone)}"><span class="aic-dot ${st.light}"></span><strong>${aicEsc(name || aicFmtPhone(phone))}</strong>
+      <div class="aic-sub">${name ? aicEsc(aicFmtPhone(phone)) + ' · ' : ''}${t('aic.' + st.light)}${st.times ? ` · ${t('aic.times')} ${st.times}×` : ''} · ${aicEsc(aicWhen(calls[0]))}</div></button>`;
   }).join('');
   list.querySelectorAll('[data-phone]').forEach(b => { b.onclick = () => { aicPhone = b.dataset.phone; renderAiCalls(); }; });
   // Keep opened transcripts open when a new call comes in.
   const open = new Set([...detail.querySelectorAll('details[open]')].map(d => d.dataset.id));
   detail.innerHTML = clients.get(aicPhone).map(c => {
     const secs = Number(c.seconds) || 0, lines = c.transcript || [];
-    const notes = c.notes ? aicEsc(c.notes) : `<span class="aic-sub">${t(c.notesStatus ? 'aic.noNotes' : 'aic.waiting')}</span>`;
+    const outcome = aicOutcome(c), missed = !['yes', 'wait'].includes(outcome);
+    const notes = missed && !c.notes ? '' : c.notes ? aicEsc(c.notes) : `<span class="aic-sub">${t(c.notesStatus ? 'aic.noNotes' : 'aic.waiting')}</span>`;
     return `<div class="ax-card aic-card">
-      <div class="ax-card-head"><h3 class="ax-card-title">${aicEsc(aicWhen(c))}</h3><span class="aic-sub">${t(c.direction === 'outbound' ? 'aic.out' : 'aic.in')} · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span></div>
-      <div class="ax-card-body"><div class="aic-notes">${notes}</div>
+      <div class="ax-card-head"><h3 class="ax-card-title">${aicEsc(aicWhen(c))}</h3><span class="aic-sub">${c.direction === 'outbound' ? `<span class="aic-dot ${missed ? 'no' : outcome}"></span>${t('aic.' + outcome)}` : t('aic.in')} · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span></div>
+      ${notes || lines.length ? `<div class="ax-card-body"><div class="aic-notes">${notes}</div>
         ${lines.length ? `<details data-id="${aicEsc(c.id)}"${open.has(c.id) ? ' open' : ''}><summary>${t('aic.transcript')}</summary>${lines.map(l => `<div class="aic-line ${l.who === 'client' ? 'client' : 'ai'}">${aicEsc(l.text)}</div>`).join('')}</details>` : ''}
-      </div></div>`;
+      </div>` : ''}</div>`;
   }).join('');
 }
+
+// ── Follow-ups (owner only): who to text today, with a message ready ─────────
+// Opens the phone's own texting app with the message filled in; a person always taps Send.
+// Saved on the client as followUp { count, lastAt, repliedAt, snoozeUntil, apptId }.
+// tests/followups.test.mjs runs everything between the two FU-LOGIC lines on its own.
+// FU-LOGIC-START
+const FU_DAY = 86400000;
+const FU_GAPS = [0, 2, 5, 14];  // days to wait before text 1, 2, 3, 4 (then we stop)
+const FU_CHECKIN = 4;           // days to wait after a real conversation
+const FU_MAX_AGE = 180;         // an inquiry stops counting as consent after 6 months (Canada's anti-spam law)
+const fuPhone = p => { const d = String(p || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? d : ''; };
+const fuDay = ms => new Date(ms).setHours(0, 0, 0, 0);
+const fuDays = (from, to) => Math.round((fuDay(to) - fuDay(from)) / FU_DAY);
+const fuAvailable = c => !!c && !c.sold && !c.delivered;
+function fuLang(p) {
+  if (p.langue === 'en' || p.langue === 'fr') return p.langue;
+  const en = (String(p.message || '').match(/\b(the|is|are|you|hi|hello|interested|looking|have|still|for|my)\b/gi) || []).length;
+  const fr = (String(p.message || '').match(/\b(le|la|les|je|vous|est|bonjour|suis|pour|encore|avez|une?|des)\b/gi) || []).length;
+  return en > fr ? 'en' : 'fr';
+}
+// people: [{ key, name, phone, addedAt, bought, ...client fields }]
+function fuPlan(people, events, cars, now) {
+  const groups = new Map(); // the same phone number is the same person, however many times they wrote in
+  people.forEach(p => { const k = fuPhone(p.phone); if (k) groups.has(k) ? groups.get(k).push(p) : groups.set(k, [p]); });
+  const out = [];
+  groups.forEach((all, phone) => {
+    if (all.some(p => p.doNotMarket)) return;
+    all.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    const p = all[0];
+    if (p.bought) return;
+    const f = all.map(x => x.followUp).filter(Boolean).sort((a, b) => Math.max(b.lastAt || 0, b.repliedAt || 0, b.snoozeUntil || 0) - Math.max(a.lastAt || 0, a.repliedAt || 0, a.snoozeUntil || 0))[0] || {};
+    const ids = new Set(all.map(x => x.key));
+    const appts = events.filter(e => ids.has(e.leadId) && e.type === 'appointment' && e.date)
+      .map(e => ({ e, at: new Date(e.date + 'T' + (e.time || '23:59')).getTime() })).filter(a => a.at >= now).sort((a, b) => a.at - b.at);
+    const car = p.linkedCarId ? cars.find(c => String(c.id) === String(p.linkedCarId)) || null : null;
+    const similar = car && !fuAvailable(car) ? cars.find(c => fuAvailable(c) && c.model && String(c.model).toLowerCase() === String(car.model || '').toLowerCase()) || null : null;
+    const add = (kind, extra) => out.push({ p, phone, kind, car, similar, f, ...extra });
+    if (appts.length) { // an appointment is coming: only remind them, the day before or the same day
+      const next = appts[0], d = fuDays(now, next.at);
+      if (d <= 1 && f.apptId !== next.e.id && !(f.snoozeUntil > now)) add('appt', { appt: next.e, apptIn: d, waited: 0 });
+      return;
+    }
+    if (f.snoozeUntil > now) return;
+    const comms = all.flatMap(x => x.commsLog || []);
+    const last = dir => Math.max(0, ...comms.filter(c => c.direction === dir).map(c => c.createdAt || 0));
+    const heard = Math.max(f.repliedAt || 0, last('received'));
+    const visited = p.milestones?.visite?.at || 0;
+    if (fuDays(Math.max(p.addedAt || 0, heard, visited), now) > FU_MAX_AGE) return;
+    const newInquiry = f.lastAt && p.addedAt > f.lastAt; // they wrote in again after our last text: start over
+    const n = newInquiry || heard > (f.lastAt || 0) ? 0 : (f.count || 0);
+    if (n >= FU_GAPS.length) return;
+    const base = Math.max(newInquiry ? 0 : f.lastAt || 0, heard > p.addedAt ? heard : 0, last('sent') > p.addedAt ? last('sent') : 0);
+    const talked = n === 0 && base > 0;
+    const waited = base ? fuDays(base, now) : 0;
+    if (base && waited < (talked ? FU_CHECKIN : FU_GAPS[n])) return;
+    add(n ? ['', 'second', 'third', 'last'][n] : talked ? 'checkin' : visited ? 'visit' : p.origin !== 'customer' && fuDays(p.addedAt || now, now) <= 14 ? 'new' : 'old', { waited });
+  });
+  const rank = { appt: 0, new: 1, visit: 2, checkin: 3, second: 4, third: 5, last: 6, old: 7 };
+  return out.sort((a, b) => rank[a.kind] - rank[b.kind] || (b.p.addedAt || 0) - (a.p.addedAt || 0));
+}
+function fuMessage(item, lang) {
+  const fr = lang !== 'en', { p, kind, car, similar, appt } = item;
+  let first = String(p.prenom || String(p.name || '').trim().split(/\s+/)[0] || '').trim();
+  if (/^(unnamed|client|inconnu)$/i.test(first) || /\d/.test(first)) first = '';
+  if (first.length > 1 && (first === first.toUpperCase() || first === first.toLowerCase())) first = first.toLowerCase().replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  const label = c => (fr ? [c.make, c.model, c.year] : [c.year, c.make, c.model]).filter(Boolean).join(' ');
+  const hi = (fr ? 'Bonjour' : 'Hi') + (first ? ' ' + first : '') + (fr ? ", c'est Jean-Philippe de Hull Hyundai. " : ', it\'s Jean-Philippe from Hull Hyundai. ');
+  const stop = fr ? ' Répondez STOP pour ne plus recevoir de textos.' : ' Reply STOP to opt out.';
+  if (kind === 'appt') {
+    const when = item.apptIn === 0 ? (fr ? "aujourd'hui" : 'today') : (fr ? 'demain' : 'tomorrow');
+    const [h, m] = String(appt.time || '').split(':');
+    const at = !appt.time ? '' : fr ? ' à ' + Number(h) + ' h' + (m && m !== '00' ? ' ' + m : '') : ' at ' + (Number(h) % 12 || 12) + (m && m !== '00' ? ':' + m : '') + (Number(h) < 12 ? ' am' : ' pm');
+    return hi + (fr ? 'Petit rappel de notre rendez-vous ' + when + at + '. Est-ce que ça vous convient toujours?' : 'Just a reminder of our appointment ' + when + at + '. Does that still work for you?');
+  }
+  if (car && !fuAvailable(car)) return hi + (fr
+    ? 'Le ' + label(car) + " qui vous intéressait est vendu, mais " + (similar ? "j'ai aussi un " + label(similar) + '. Voulez-vous des photos?' : 'je peux vous trouver quelque chose de semblable. Ça vous intéresse?')
+    : 'The ' + label(car) + ' you liked is sold, but ' + (similar ? 'I also have a ' + label(similar) + '. Want me to send photos?' : 'I can look for something similar. Would that interest you?')) + stop;
+  const c = car ? label(car) : '';
+  const body = {
+    new: fr ? 'Merci pour votre intérêt' + (c ? ' pour le ' + c : '') + '! Avez-vous des questions, ou aimeriez-vous venir le voir?'.replace('venir le voir', c ? 'venir le voir' : 'passer nous voir')
+            : 'Thanks for your interest' + (c ? ' in the ' + c : '') + '! Do you have any questions, or would you like to come ' + (c ? 'see it?' : 'by?'),
+    old: fr ? (c ? 'Est-ce que le ' + c + ' vous intéresse toujours?' : "Êtes-vous toujours à la recherche d'un véhicule?") + ' Je peux vous aider.'
+            : (c ? 'Are you still interested in the ' + c + '?' : 'Are you still looking for a vehicle?') + " I'm happy to help.",
+    visit: fr ? 'Merci de votre visite! ' + (c ? 'Que pensez-vous du ' + c + '?' : 'Avez-vous des questions sur ce que vous avez vu?')
+              : 'Thanks for coming in! ' + (c ? 'What did you think of the ' + c + '?' : 'Any questions about what you saw?'),
+    checkin: fr ? 'Avez-vous eu le temps de penser ' + (c ? 'au ' + c : 'à votre projet de véhicule') + '? Je suis là si vous avez des questions.'
+                : 'Did you get a chance to think about ' + (c ? 'the ' + c : 'your next vehicle') + "? I'm here if you have any questions.",
+    second: fr ? 'Je voulais savoir si ' + (c ? 'le ' + c + ' vous intéresse toujours' : 'vous cherchez toujours un véhicule') + '. Quel serait un bon moment pour vous?'
+               : 'Just checking if you\'re still ' + (c ? 'interested in the ' + c : 'looking for a vehicle') + '. When would be a good time for you?',
+    third: fr ? (c ? 'Aimeriez-vous faire un essai routier du ' + c + '?' : "Dites-moi ce que vous cherchez et je regarde ce qu'on a.") + " Je suis toujours ouvert aux offres raisonnables."
+              : (c ? 'Would you like to test drive the ' + c + '?' : "Tell me what you're looking for and I'll check what we have.") + " I'm always open to reasonable offers.",
+    last: fr ? "Je ne veux pas vous déranger, donc c'est mon dernier message. Si vous cherchez encore un véhicule, écrivez-moi quand vous voulez!"
+             : "I don't want to bother you, so this is my last message. If you're still looking for a vehicle, text me anytime!",
+  }[kind];
+  return hi + body + stop;
+}
+// FU-LOGIC-END
+let fuItems = new Map();     // key → what's on screen
+const fuDrafts = {};         // key + language → text being edited
+let fuWaiting = {};          // key → true while we ask "Did you send it?" (kept if the phone reloads the page)
+try { fuWaiting = JSON.parse(localStorage.getItem('pm_fuWaiting') || '{}'); } catch (e) {}
+function fuSetWaiting(key, on) { if (on) fuWaiting[key] = true; else delete fuWaiting[key]; localStorage.setItem('pm_fuWaiting', JSON.stringify(fuWaiting)); }
+function fuPeople() {
+  const done = l => !!(l.milestones?.vendu || l.milestones?.livre) || ['sale', 'financing', 'delivery'].includes(l.stage);
+  const linked = new Set(webLeads.map(l => l.id));
+  return [
+    ...webLeads.map(l => ({ ...l, key: l.id, addedAt: lxReceivedMs(l) || Date.now(), bought: done(l) })),
+    // Customers whose full sheet was never opened exist only on this device.
+    ...customers.filter(c => !linked.has(c.leadId)).map(c => ({ ...c, key: 'c:' + c.id, origin: 'customer', addedAt: Number(c.id) || 0, bought: c.dealStatus === 'complete' })),
+  ];
+}
+function fuSave(item, fields, history) {
+  const key = item.p.key;
+  if (key.startsWith('c:')) { const c = customers.find(x => 'c:' + x.id === key); if (c) { Object.assign(c, fields); saveCustomers(); } }
+  else { updateWebLead(key, fields); if (history) logLeadHistory(key, history); }
+}
+function renderFollowups(fromSync) {
+  const list = document.getElementById('fuList');
+  if (!list || !isOwner) return;
+  if (fromSync && list.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') return; // don't interrupt typing
+  const items = fuPlan(fuPeople(), calendarEvents, cars, Date.now());
+  fuItems = new Map(items.map(i => [i.p.key, i]));
+  document.getElementById('fuCount').textContent = items.length ? items.length + ' ' + t('fu.count') : '';
+  if (!items.length) { list.innerHTML = `<div class="empty-state"><h3>${t('fu.none')}</h3><p>${t('fu.noneSub')}</p></div>`; return; }
+  list.innerHTML = items.map(i => {
+    const { p, kind, car } = i, lang = fuLang(p), k = aicEsc(p.key);
+    const text = fuDrafts[p.key + lang] ?? fuMessage(i, lang);
+    const why = kind === 'appt' ? `${t('fu.appt')} ${t(i.apptIn ? 'fu.tomorrow' : 'fu.today')} ${i.appt.time || ''}`
+      : t('fu.' + kind) + (['second', 'third', 'last'].includes(kind) ? `, ${t('fu.noReply')} ${i.waited} ${t(i.waited > 1 ? 'fu.days' : 'fu.day')}` : '');
+    const b = (act, label, cls = '') => `<button type="button" class="fu-btn ${cls}" data-act="${act}">${label}</button>`;
+    return `<div class="ax-card" data-key="${k}"><div class="ax-card-body">
+      <div class="fu-top"><div><button type="button" class="fu-name" data-act="open">${aicEsc(p.name || aicFmtPhone(i.phone))}</button>
+        <div class="aic-sub">${aicEsc(why)}</div>
+        <div class="aic-sub">${aicEsc(aicFmtPhone(i.phone))}${car ? ' · ' + aicEsc([car.year, car.make, car.model].filter(Boolean).join(' ')) + (fuAvailable(car) ? '' : ' (' + t('fu.sold') + ')') : ''}</div></div>
+        <div class="fu-lang">${b('fr', 'FR', lang === 'fr' ? 'on' : '')}${b('en', 'EN', lang === 'en' ? 'on' : '')}</div></div>
+      ${p.message ? `<div class="fu-quote">« ${aicEsc(String(p.message).slice(0, 200))} »</div>` : ''}
+      <textarea class="fu-text" aria-label="${t('fu.msg')}">${aicEsc(text)}</textarea>
+      <div class="fu-row">${fuWaiting[p.key]
+        ? `<span class="fu-ask">${t('fu.sentQ')}</span>${b('yes', t('fu.yes'), 'main')}${b('no', t('fu.no'))}`
+        : `${b('text', t('fu.text'), 'main')}${b('copy', t('fu.copy'))}${b('replied', t('fu.replied'), 'plain')}${b('later', t('fu.later'), 'plain')}${b('stop', t('fu.stop'), 'plain')}`}</div>
+    </div></div>`;
+  }).join('');
+}
+document.getElementById('fuList').addEventListener('input', e => {
+  const key = e.target.closest('[data-key]')?.dataset.key, item = fuItems.get(key);
+  if (item && e.target.tagName === 'TEXTAREA') fuDrafts[key + fuLang(item.p)] = e.target.value;
+});
+document.getElementById('fuList').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]'), card = e.target.closest('[data-key]');
+  const item = card && fuItems.get(card.dataset.key);
+  if (!btn || !item) return;
+  const act = btn.dataset.act, key = item.p.key, now = Date.now(), old = item.f;
+  const text = card.querySelector('textarea').value.trim();
+  const finish = () => { fuSetWaiting(key, false); delete fuDrafts[key + 'fr']; delete fuDrafts[key + 'en']; showToast(t('fu.saved')); };
+  if (act === 'open') {
+    if (key.startsWith('c:')) window.openCustomerDetail(item.p.id);
+    else { window.switchTab('leadweb'); window.openWebLeadDetail(key); }
+    return;
+  }
+  if (act === 'fr' || act === 'en') fuSave(item, { langue: act });
+  if (act === 'text') {
+    if (!text) return;
+    fuSetWaiting(key, true);
+    window.location.href = `sms:+1${item.phone}?&body=${encodeURIComponent(text)}`; // "?&" works on both iPhone and Android
+  }
+  if (act === 'copy') {
+    let ok = true;
+    try { await navigator.clipboard.writeText(text); }
+    catch (err) { card.querySelector('textarea').select(); ok = document.execCommand('copy'); } // browser refused: copy the old way
+    fuSetWaiting(key, true); showToast(t(ok ? 'fu.copied' : 'fu.copyFail'));
+  }
+  if (act === 'no') fuSetWaiting(key, false);
+  if (act === 'yes') {
+    // A reminder isn't a sales follow-up: it doesn't use up one of the four texts.
+    const restart = ['new', 'old', 'visit', 'checkin'].includes(item.kind);
+    fuSave(item, { followUp: item.kind === 'appt' ? { ...old, apptId: item.appt.id } : { ...old, count: restart ? 1 : (old.count || 0) + 1, lastAt: now } }, 'a envoyé un texto de suivi');
+    finish();
+  }
+  if (act === 'replied') { fuSave(item, { followUp: { ...old, repliedAt: now, count: 0 } }, 'a noté une réponse du client par texto'); finish(); }
+  if (act === 'later') { const d = new Date(); d.setDate(d.getDate() + 1); fuSave(item, { followUp: { ...old, snoozeUntil: d.setHours(0, 0, 0, 0) } }); finish(); }
+  if (act === 'stop') { if (!confirm(t('fu.stopQ'))) return; fuSave(item, { doNotMarket: true }, 'a activé « Do not market »'); finish(); }
+  renderFollowups();
+});
 
 function stopWebLeadsSync() {
   if (webLeadsUnsub) { webLeadsUnsub(); webLeadsUnsub = null; }
@@ -2824,7 +3078,7 @@ function lxReceivedMs(l) { return l.receivedAt?.toDate ? l.receivedAt.toDate().g
 // (a note or a task) but no comm yet. Otherwise it's still waiting.
 function lxState(l) {
   if ((l.commsLog || []).length) return 'rejoint';
-  if ((l.notesLog || []).length || calendarEvents.some(e => e.leadId === l.id)) return 'tentative';
+  if ((l.notesLog || []).length || l.followUp?.lastAt || calendarEvents.some(e => e.leadId === l.id)) return 'tentative';
   return 'attente';
 }
 function lxInfo(l) {
@@ -4181,6 +4435,8 @@ window.setSettingsPanel = function(name) {
 // ============ i18n (EN / FR) ============
 const I18N = {
   fr: {
+    'aic.all':'Tous','aic.yes':'A répondu','aic.no':'Pas répondu','aic.lost':'Perdu','aic.wait':'En cours','aic.no_answer':'Pas de réponse','aic.busy':'Occupé','aic.failed':'Appel échoué','aic.voicemail':'Boîte vocale','aic.silent':'Personne n’a parlé','aic.times':'Appelé','aic.redial':'Liste à rappeler','aic.redialQ':'Télécharger la liste des clients qui n’ont pas répondu, pour une campagne Fish?\n\nGardez seulement ceux qui ont accepté de recevoir des appels automatisés. Clients :','aic.noneHere':'Personne ici.',
+    'nav.followups':'Suivis','fu.count':'à texter aujourd’hui','fu.none':'Personne à texter aujourd’hui','fu.noneSub':'Les clients apparaissent ici quand c’est le temps de leur écrire. Il leur faut un numéro de téléphone dans leur fiche.','fu.new':'Nouveau client, pas encore texté','fu.old':'Pas encore texté','fu.visit':'Est venu au concessionnaire','fu.checkin':'Vous vous êtes parlé il y a quelques jours','fu.second':'2e texto','fu.third':'3e texto','fu.last':'Dernier texto','fu.appt':'Rendez-vous','fu.today':'aujourd’hui','fu.tomorrow':'demain','fu.noReply':'pas de réponse depuis','fu.day':'jour','fu.days':'jours','fu.sold':'Vendu','fu.text':'Ouvrir mes textos','fu.copy':'Copier','fu.copied':'Message copié','fu.copyFail':'Impossible de copier. Sélectionnez le texte.','fu.sentQ':'Texto envoyé?','fu.yes':'Oui, envoyé','fu.no':'Non','fu.replied':'A répondu','fu.later':'Demain','fu.stop':'Ne plus texter','fu.stopQ':'Ne plus jamais proposer de texter ce client?','fu.saved':'Noté','fu.msg':'Message',
     'nav.aicalls':'Appels IA','aic.noNumber':'Numéro masqué','aic.call':'appel','aic.calls':'appels','aic.in':'Appel reçu','aic.out':'Appel fait','aic.transcript':'Transcription','aic.waiting':'Notes en préparation…','aic.noNotes':'Pas de notes pour cet appel.','aic.emptyTitle':'Aucun appel','aic.empty':"Les notes et la transcription de chaque client apparaîtront ici après un appel.",'aic.errorTitle':'Impossible de charger les appels',
     'nav.dashboard':'Tableau de bord','nav.inventory':'Inventaire','nav.leads':'Textos de masse','nav.leadweb':'Lead Web',
     'nav.tradein':'Trade-In','nav.evalnew':'Nouvelle évaluation','nav.evallist':'Liste des évaluations',
@@ -4250,6 +4506,8 @@ const I18N = {
     'lx.noLeads':'Aucun lead pour le moment — partagez votre lien de capture pour commencer.',
   },
   en: {
+    'aic.all':'All','aic.yes':'Picked up','aic.no':'No pickup','aic.lost':'Lost','aic.wait':'In progress','aic.no_answer':'No answer','aic.busy':'Busy','aic.failed':'Call failed','aic.voicemail':'Voicemail','aic.silent':'Nobody spoke','aic.times':'Called','aic.redial':'Call-again list','aic.redialQ':'Download the list of clients who didn’t pick up, for a Fish campaign?\n\nOnly keep people who agreed to get automated calls. Clients:','aic.noneHere':'Nobody here.',
+    'nav.followups':'Follow-ups','fu.count':'to text today','fu.none':'Nobody to text today','fu.noneSub':'Clients show up here when it’s time to write to them. They need a phone number on their sheet.','fu.new':'New client, not texted yet','fu.old':'Not texted yet','fu.visit':'Came to the dealership','fu.checkin':'You talked a few days ago','fu.second':'2nd text','fu.third':'3rd text','fu.last':'Last text','fu.appt':'Appointment','fu.today':'today','fu.tomorrow':'tomorrow','fu.noReply':'no answer for','fu.day':'day','fu.days':'days','fu.sold':'Sold','fu.text':'Open my texts','fu.copy':'Copy','fu.copied':'Message copied','fu.copyFail':'Couldn’t copy. Select the text instead.','fu.sentQ':'Did you send it?','fu.yes':'Yes, sent','fu.no':'No','fu.replied':'They replied','fu.later':'Tomorrow','fu.stop':'Stop texting','fu.stopQ':'Never suggest texting this client again?','fu.saved':'Saved','fu.msg':'Message',
     'nav.aicalls':'AI Calls','aic.noNumber':'Hidden number','aic.call':'call','aic.calls':'calls','aic.in':'They called','aic.out':'We called','aic.transcript':'Transcript','aic.waiting':'Notes on the way…','aic.noNotes':'No notes for this call.','aic.emptyTitle':'No calls yet','aic.empty':"Each client's notes and transcript show up here after a call.",'aic.errorTitle':"Couldn't load the calls",
     'nav.dashboard':'Dashboard','nav.inventory':'Inventory','nav.leads':'Mass Texting','nav.leadweb':'Lead Web',
     'nav.tradein':'Trade-In','nav.evalnew':'New Evaluation','nav.evallist':'Evaluation List',
@@ -6408,7 +6666,7 @@ document.addEventListener('click', (e) => {
 renderAcctAvatar();
 
 // ============ WINDOW FUNCTIONS ============
-const ALL_PAGES = ['aicalls','dashboard','inventory','add','editcar','leads','leadweb','customers','buycars','schedule','emails','inbox','analytics','setup','tradein','evallist','evalnew'];
+const ALL_PAGES = ['aicalls','followups','dashboard','inventory','add','editcar','leads','leadweb','customers','buycars','schedule','emails','inbox','analytics','setup','tradein','evallist','evalnew'];
 const NAV_MAIN = [
   { id: 'dashboard', label: 'Dashboard', icon: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>' },
   { id: 'inventory', label: 'Inventory', icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l9-4 9 4"/><path d="M12 12v8"/>' },
@@ -6421,6 +6679,7 @@ const NAV_MAIN = [
   { id: 'inbox', label: 'Inbox', icon: '<path d="M4 12h4l2 3h4l2-3h4"/><rect x="3" y="5" width="18" height="14" rx="2"/>' },
 ];
 const NAV_OWNER = [
+  { id: 'followups', label: 'Follow-ups', icon: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.6L3 21l1.9-5.7A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>' },
   { id: 'aicalls', label: 'AI Calls', icon: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>' },
 ];
 const NAV_MANAGE = [
@@ -6629,6 +6888,7 @@ window.switchTab = function(name) {
   if(name==='buycars') { document.getElementById('buyCarDetailView').style.display='none'; document.getElementById('buyCarsListView').style.display='block'; window.renderBuyCars(); }
   if(name==='leadweb') { renderLeadWebLink(); renderWebLeads(); }
   if(name==='aicalls') { startAiCallsSync(); renderAiCalls(); }
+  if(name==='followups') renderFollowups();
   if(name==='schedule') renderCalendar();
   if(name==='tradein') renderTradein();
   if(name==='evallist') renderEvalList();
@@ -7684,7 +7944,7 @@ window.clearInventorySection = function(section) {
 // Back-compat: anything still calling clearAllData() gets the full-inventory clear.
 window.clearAllData = () => window.clearInventorySection('all');
 
-const CURRENT_VERSION = '3.75.0';
+const CURRENT_VERSION = '3.76.0';
 
 async function autoCheckVersion(silent = true) {
   try {
@@ -7813,6 +8073,7 @@ window.openCustomerDetail = async function(id) {
       status: 'new',
       receivedAt: serverTimestamp(),
     };
+    ['followUp', 'langue', 'doNotMarket'].forEach(k => { if (c[k] !== undefined) lead[k] = c[k]; }); // keep the texting history
     if (c.notes && c.notes.trim()) {
       lead.notesLog = [{ id: 'n' + Date.now(), text: c.notes.trim(), tags: [], attachments: [], createdAt: Date.now() }];
     }

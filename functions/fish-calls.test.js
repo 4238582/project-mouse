@@ -34,9 +34,18 @@ test("keeps notes and transcript, with the client's number either way round", ()
   assert.equal(toCall({ ...p, session: flipped }, "+18195812653").call.phone, "+18195550100");
 });
 
+test("unanswered outbound calls are kept; an answered dial never overwrites the finished call", () => {
+  const out = { ...session, caller_number: "+18195812653", dialed_number: "+18195550100", direction: "outbound", started_at: null, duration_seconds: null, end_reason: "dial_failed" };
+  const miss = toCall({ event: "phone_call.dial_finished", session: out, dial_status: "no_answer", answered_by: null }, "+18195812653").call;
+  assert.equal(miss.dialStatus, "no_answer"); assert.equal(miss.phone, "+18195550100"); assert.ok(miss.startedAt); assert.ok(!("answeredBy" in miss));
+  const hit = toCall({ event: "phone_call.dial_finished", session: out, dial_status: "answered", answered_by: "unknown" }, "").call;
+  for (const k of ["seconds", "endReason", "startedAt", "answeredBy"]) assert.ok(!(k in hit));
+  assert.equal(toCall({ event: "call.ended", session: { ...out, answered_by: "voicemail" } }, "").call.answeredBy, "voicemail");
+});
+
 test("call.ended never blanks out notes, and other or broken events are ignored", () => {
   const { call } = toCall({ event: "call.ended", session }, "");
   assert.ok(!("notes" in call) && !("transcript" in call));
-  for (const p of [null, {}, { event: "call.ended" }, { event: "phone_call.dial_finished", session }, { event: "call.ended", session: { session_id: "../x" } }]) assert.equal(toCall(p, ""), null);
+  for (const p of [null, {}, { event: "call.ended" }, { event: "call.llm_fallback", session }, { event: "call.ended", session: { session_id: "../x" } }]) assert.equal(toCall(p, ""), null);
   assert.deepEqual(toCall({ event: "call.analyzed", session, items: null }, "").call.transcript, []);
 });

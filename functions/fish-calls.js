@@ -23,7 +23,7 @@ const digits = (s) => String(s || "").replace(/\D/g, "");
 function toCall(payload, ownNumber) {
   const s = payload && payload.session;
   const id = s && String(s.session_id || s.id || "");
-  if (!/^[\w-]{1,200}$/.test(id || "") || !["call.ended", "call.analyzed"].includes(payload.event)) return null;
+  if (!/^[\w-]{1,200}$/.test(id || "") || !["call.ended", "call.analyzed", "phone_call.dial_finished"].includes(payload.event)) return null;
   // Which of the two numbers is the client differs between inbound and outbound: it's the one that isn't ours.
   const own = digits(ownNumber);
   const numbers = [s.caller_number, s.dialed_number].map((n) => String(n || "").slice(0, 30));
@@ -35,6 +35,18 @@ function toCall(payload, ownNumber) {
     seconds: Number(s.duration_seconds) || 0,
     endReason: String(s.end_reason || "").slice(0, 60),
   };
+  // Outbound calls: did it ring through (answered, busy, no_answer, failed), and did a person or a
+  // voicemail pick up? Fish only knows the second part once the call is over.
+  const dial = String(payload.dial_status || s.dial_status || "").slice(0, 20);
+  const by = String(s.answered_by || payload.answered_by || "").slice(0, 20);
+  if (dial) call.dialStatus = dial;
+  if (by && by !== "unknown") call.answeredBy = by;
+  if (payload.event === "phone_call.dial_finished") {
+    if (dial === "answered") { // the end-of-call event may already be saved: don't overwrite its length or reason
+      delete call.seconds; delete call.endReason;
+      if (!call.startedAt) delete call.startedAt;
+    } else if (!call.startedAt) call.startedAt = String(s.created_at || new Date().toISOString()).slice(0, 40);
+  }
   if (payload.event === "call.analyzed") {
     const a = payload.analysis || {};
     call.notes = String(a.summary || "").slice(0, 10000);
